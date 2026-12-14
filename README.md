@@ -4,9 +4,9 @@ Interactive local history, cache and maintenance utility for Windows 10 and Wind
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
 
-## v1.2.0 development build
+## v1.3.0 development build
 
-The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. New functionality in master is not yet a tested release; review CI and test a disposable Windows profile before rebuilding production.
+The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The fixed CI workflow passed all three jobs for v1.2.0 ([run 49347141740](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49347141740)). v1.3.0 is a development build; verify its own CI and test a disposable Windows profile before rebuilding production.
 
 | Menu | Functionality |
 | --- | --- |
@@ -19,8 +19,10 @@ The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Micr
 | Network | DNS flush, separately confirmed admin Winsock reset, guided troubleshooter |
 | Session report | In-memory summary and optional local text export to LocalAppData/CELLNET-HistoryCleaner-Reports; no upload |
 | Additional disk and maintenance | Optional age-limited NVIDIA/AMD shader caches, guided Disk Cleanup, Explorer restart, Windows Update troubleshooter, DISM AnalyzeComponentStore |
+| Optional disk cleanup | Current-user Recycle Bin (requires typing EMPTY), NuGet HTTP cache only; neither included in standard cleanup |
+| Diagnostics | Registered application hints, PowerShell version, RAM and fixed disk capacity, Spooler/Windows Update/BITS status; no serial numbers or product keys |
 
-The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. User cache deletion and report export require a non-elevated session. System-wide maintenance requires an already elevated PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
+The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. User cache deletion and report export require a non-elevated session. System-wide maintenance requires an already elevated, native-bitness PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
 
 Browser history is handled through the native browser UI to avoid corrupting profile databases. Review sync before clearing history. Never select cookies, passwords or autofill unless separately intended.
 
@@ -32,6 +34,8 @@ Browser history is handled through the native browser UI to avoid corrupting pro
 - Winsock: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock
 - LibreOffice Start Center: https://help.libreoffice.org/latest/en-US/text/shared/guide/startcenter.html
 - WinRAR history: https://www.rarlab.com/rarnew.htm
+- Recycle Bin: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/clear-recyclebin
+- NuGet HTTP cache: https://learn.microsoft.com/en-us/nuget/consume-packages/managing-the-global-packages-and-cache-folders
 
 ## Deploy on delta3
 
@@ -102,4 +106,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. Results and live Windows acceptance have not yet been verified. See TODO.md for remaining work.
+No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. The first corrected workflow passed for v1.2.0; latest build status and live Windows acceptance must be checked separately. See TODO.md for remaining work.
