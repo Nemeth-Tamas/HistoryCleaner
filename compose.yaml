@@ -1,0 +1,20 @@
+services:
+  historycleaner:
+    build: .
+    container_name: historycleaner
+    restart: unless-stopped
+    ports:
+      - "${HISTORY_BIND:-127.0.0.1}:${HISTORY_PORT:-18765}:8080"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
