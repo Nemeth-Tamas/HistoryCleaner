@@ -1,6 +1,6 @@
-# HistoryCleaner roadmap
+# CELLNET Service Toolkit roadmap (HistoryCleaner repository)
 
-Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report code passed CI including expanded synthetic provider and HTML encoding fixtures (run 49358608020). Live Windows acceptance remains pending.
+Status: v1.7 CI passed (run 49358608020). v1.8 features and v2.0.0-rc.1 branding committed. Verify expanded candidate CI. Live Windows acceptance is required before stable v2.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -77,7 +77,18 @@ Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report co
 - [x] Printable HTML session report, escaped dynamic content and no remote assets
 - [x] Expanded diagnostic mock/HTML encoding CI passed (run 49358608020: both PowerShell editions and Docker)
 - [ ] Live diagnostic acceptance on physical laptop, SSD/NVMe and USB/RAID storage; compare with native tools
-- [ ] Consider consent-based diagnostic summary in reports, separately from existing session action report
+- [x] Optional aggregate before/after system-drive and RAM measurements in HTML reports
+
+## v1.8 / v2 release candidate
+- [x] Hardware inventory: CPU, GPU, motherboard, RAM, Windows install date and uptime
+- [x] Hotfix and signed-driver inventory
+- [x] Opt-in DNS and HTTPS connectivity test, no automatic network requests
+- [x] In-memory before/after measurements with separately confirmed HTML inclusion
+- [x] Guided file-system checks and system restore point creation
+- [x] Rebrand as CELLNET Service Toolkit, preserve original repository, launcher and Docker compatibility
+- [ ] Verify candidate CI and all expanded mock fixtures
+- [ ] Complete physical-machine and disposable-profile acceptance checklist; record issues and limitations
+- [ ] Review and tag stable v2.0.0 after acceptance; no automatic deployment
 
 ## Guardrails
 Current authorized user only; no telemetry; no credential, account, event log, security tool, restore point, user document or Downloads deletion; no generic registry cleaner or debloat. No recursive deletion through reparse points. Never kill apps automatically. Separate history/pin/repair actions from standard cache cleanup. Preview file deletions, report errors, use supported APIs where practical. Do not claim secure erasure or cloud-history deletion.
