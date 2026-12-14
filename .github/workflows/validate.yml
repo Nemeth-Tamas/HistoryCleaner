@@ -8,15 +8,12 @@ permissions:
   contents: read
 
 jobs:
-  powershell-parse:
+  windows-powershell:
     runs-on: windows-latest
-    strategy:
-      matrix:
-        shell: [powershell, pwsh]
     steps:
       - uses: actions/checkout@v4
       - name: Parse script without executing cleanup
-        shell: ${{ matrix.shell }}
+        shell: powershell
         run: |
           $tokens = $null
           $errors = $null
@@ -28,7 +25,26 @@ jobs:
           }
           Write-Host 'PowerShell syntax OK'
       - name: Test isolated cleanup fixture
-        shell: ${{ matrix.shell }}
+        shell: powershell
+        run: ./tests/cache-fixture.ps1
+  powershell-7:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse script without executing cleanup
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'HistoryCleaner.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }
+          Write-Host 'PowerShell syntax OK'
+      - name: Test isolated cleanup fixture
+        shell: pwsh
         run: ./tests/cache-fixture.ps1
   docker-smoke:
     runs-on: ubuntu-latest
