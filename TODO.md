@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report code passed the existing CI (run 49358521748); expanded diagnostics fixtures have been added, pending their separate run. Live Windows acceptance remains pending.
+Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report code passed CI including expanded synthetic provider and HTML encoding fixtures (run 49358608020). Live Windows acceptance remains pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -75,7 +75,7 @@ Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report co
 - [x] Guided startup app review and Windows Update settings
 - [x] Read-only Health CLI mode
 - [x] Printable HTML session report, escaped dynamic content and no remote assets
-- [ ] Verify expanded diagnostic mock/HTML encoding CI
+- [x] Expanded diagnostic mock/HTML encoding CI passed (run 49358608020: both PowerShell editions and Docker)
 - [ ] Live diagnostic acceptance on physical laptop, SSD/NVMe and USB/RAID storage; compare with native tools
 - [ ] Consider consent-based diagnostic summary in reports, separately from existing session action report
 
