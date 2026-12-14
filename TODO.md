@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.4.0 CLI and launcher smoke tests passed all three jobs in run 49350610983. v1.5.0 code and expanded fixture tests committed; check its CI separately. Live Windows acceptance remains pending.
+Status: v1.5.0 code CI passed all three jobs in run 49352308765, including the expanded Hungarian confirmation and Brave fixture tests. Hungarian is the default. Live Windows acceptance remains pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -47,7 +47,8 @@ Status: v1.4.0 CLI and launcher smoke tests passed all three jobs in run 4935061
 - [x] Read-only installed application hints from uninstall registry, .NET CLI presence and system diagnostic overview
 - [x] English/Hungarian menu labels and confirmation text, automatic UI culture selection, in-session language switch and local language override; ASCII JSON escapes for Windows PowerShell 5.1
 - [x] Hungarian default independent of OS; translate guided steps and many status/warning messages; fix I/Y confirmation path and localized EMPTY prompt
-- [ ] Translate remaining dynamic output and report labels; native Windows utility output follows its own language
+- [x] Translate cache estimates, report summaries and diagnostic labels; mixed-language reports possible after switching language mid-session
+- [ ] Translate remaining dynamic errors and miscellaneous status text; native Windows utility output follows its own language
 - [x] Read-only noninteractive local modes: Scan, Inventory, Overview; no CLI deletion or repair
 - [x] Best-effort current-user Store detection for Teams and Notepad when Get-AppxPackage is available
 - [ ] Portable and broader Store application detection; evaluate explicitly authorized noninteractive mutation separately
@@ -57,7 +58,8 @@ Status: v1.4.0 CLI and launcher smoke tests passed all three jobs in run 4935061
 - [x] Additional mocked Recycle Bin authorization tests passed (run 49347434250)
 - [x] Hungarian dictionary and 7-Zip scoped registry mocks passed (run 49350484281)
 - [x] Local CLI / remote-style menu invocation smoke tests passed (run 49350610983)
-- [ ] Verify v1.5 CI including default-language, real confirmation function with mocked input, and Brave cache fixture
+- [x] v1.5 CI passed (run 49352308765): default-language, real confirmation function with mocked input, Brave cache fixture, both PowerShell editions and Docker
+- [x] Manual acceptance matrix and release gate documented in docs/acceptance.md
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
