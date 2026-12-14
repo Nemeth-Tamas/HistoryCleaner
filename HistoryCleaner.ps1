@@ -1,4 +1,4 @@
-# CELLNET History Cleaner v1.4.0
+# CELLNET History Cleaner v1.5.0
 # Windows PowerShell 5.1 / PowerShell 7 on Windows 10 and 11.
 # Targeted current-user history, cache and maintenance utility.
 # Review before executing. No automatic elevation, telemetry, or downloads.
@@ -7,12 +7,12 @@ param(
     [ValidateSet('Menu','Scan','Inventory','Overview')]
     [string]$Mode = 'Menu',
     [ValidateSet('Auto','en','hu')]
-    [string]$Language = 'Auto'
+    [string]$Language = 'hu'
 )
 & {
     $ErrorActionPreference = 'Stop'
     if ($env:OS -ne 'Windows_NT') { Write-Warning 'Windows only.'; return }
-    $scriptVersion = '1.4.0'
+    $scriptVersion = '1.5.0'
     $officeRoot = 'HKCU:\Software\Microsoft\Office'
     $officeApps = @('Word','Excel','PowerPoint','Access','Publisher','OneNote','Visio','Project')
     $officeProcesses = @('WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE','VISIO','WINPROJ','OUTLOOK','olk')
@@ -34,7 +34,7 @@ param(
 
     # Keep script source ASCII for Windows PowerShell 5.1 and raw HTTP delivery.
     $huText = @'
-{"Privacy and history":"Adatv\u00e9delem \u00e9s el\u0151zm\u00e9nyek","Browser cleanup":"B\u00f6ng\u00e9sz\u0151k tiszt\u00edt\u00e1sa","Disk space cleanup":"Lemezter\u00fclet felszabad\u00edt\u00e1sa","Repair and maintenance":"Jav\u00edt\u00e1s \u00e9s karbantart\u00e1s","Scan recoverable cache/temp space":"Felszabad\u00edthat\u00f3 gyors\u00edt\u00f3t\u00e1r \u00e9s ideiglenes f\u00e1jlok felm\u00e9r\u00e9se","Standard cache/temp cleanup (preview first)":"\u00c1ltal\u00e1nos gyors\u00edt\u00f3t\u00e1r-tiszt\u00edt\u00e1s (el\u0151zetes felm\u00e9r\u00e9ssel)","Application cleanup and repair":"Alkalmaz\u00e1sok tiszt\u00edt\u00e1sa \u00e9s jav\u00edt\u00e1sa","Network repair":"H\u00e1l\u00f3zati jav\u00edt\u00e1s","System overview (read-only diagnostics)":"Rendszer\u00e1ttekint\u00e9s (csak olvas\u00e1s)","Session report / export":"Munkamenet-jelent\u00e9s / export\u00e1l\u00e1s","Exit":"Kil\u00e9p\u00e9s","Back":"Vissza","LibreOffice recent documents (guided)":"LibreOffice legut\u00f3bbi dokumentumok (\u00fatmutat\u00f3)","VLC recent media (guided)":"VLC legut\u00f3bbi m\u00e9diaf\u00e1jlok (\u00fatmutat\u00f3)","Acrobat/Reader recent PDFs (guided)":"Acrobat/Reader legut\u00f3bbi PDF-ek (\u00fatmutat\u00f3)","WinRAR recent archives (guided)":"WinRAR legut\u00f3bbi arch\u00edvumok (\u00fatmutat\u00f3)","Notepad previous session (guided; save first)":"Jegyzett\u00f6mb el\u0151z\u0151 munkamenete (\u00fatmutat\u00f3; el\u0151bb ment\u00e9s)","Microsoft Teams reset (guided; local app data may be lost)":"Microsoft Teams alaphelyzetbe \u00e1ll\u00edt\u00e1sa (\u00fatmutat\u00f3; helyi adatok elveszhetnek)","OneDrive sync reset (guided)":"OneDrive szinkroniz\u00e1l\u00e1s alaphelyzetbe \u00e1ll\u00edt\u00e1sa (\u00fatmutat\u00f3)","Microsoft Office Quick Repair (guided)":"Microsoft Office gyorsjav\u00edt\u00e1s (\u00fatmutat\u00f3)","Installed application detection":"Telep\u00edtett alkalmaz\u00e1sok felismer\u00e9se","7-Zip folder/copy history (automatic)":"7-Zip mappa- \u00e9s m\u00e1sol\u00e1si el\u0151zm\u00e9nyek (automatikus)","View session report":"Munkamenet-jelent\u00e9s megtekint\u00e9se","Export local text report":"Helyi sz\u00f6veges jelent\u00e9s export\u00e1l\u00e1sa","Flush DNS resolver cache":"DNS-gyors\u00edt\u00f3t\u00e1r \u00fcr\u00edt\u00e9se","Winsock reset (admin, restart required)":"Winsock alaphelyzetbe \u00e1ll\u00edt\u00e1sa (rendszergazda, \u00fajraind\u00edt\u00e1s sz\u00fcks\u00e9ges)","Network troubleshooter (guided)":"H\u00e1l\u00f3zati hibaelh\u00e1r\u00edt\u00e1s (\u00fatmutat\u00f3)","Office history (includes local pins)":"Office-el\u0151zm\u00e9nyek (helyi r\u00f6gz\u00edt\u00e9sekkel egy\u00fctt)","Windows recent documents and Explorer suggestions":"Windows legut\u00f3bbi dokumentumok \u00e9s f\u00e1jlkezel\u0151-javaslatok","Jump Lists / Quick Access reset (includes pins)":"Ugr\u00f3list\u00e1k \u00e9s gyorsel\u00e9r\u00e9s t\u00f6rl\u00e9se (r\u00f6gz\u00edt\u00e9sekkel egy\u00fctt)","Run dialog history":"Futtat\u00e1s p\u00e1rbesz\u00e9dpanel el\u0151zm\u00e9nyei","Paint recent images (classic registry list)":"Paint legut\u00f3bbi k\u00e9pek (klasszikus be\u00e1ll\u00edt\u00e1sjegyz\u00e9klista)","Remote Desktop recent addresses (not credentials)":"T\u00e1voli asztal legut\u00f3bbi c\u00edmei (nem hiteles\u00edt\u0151 adatok)","Activity History settings":"Tev\u00e9kenys\u00e9gel\u0151zm\u00e9nyek be\u00e1ll\u00edt\u00e1sai","Explorer privacy settings":"F\u00e1jlkezel\u0151 adatv\u00e9delmi be\u00e1ll\u00edt\u00e1sai","Clipboard history (Settings)":"V\u00e1g\u00f3lapel\u0151zm\u00e9nyek (G\u00e9ph\u00e1z)","Windows Search history (Settings)":"Windows keres\u00e9si el\u0151zm\u00e9nyek (G\u00e9ph\u00e1z)","Original full Office/Windows history cleanup":"Teljes Office- \u00e9s Windows-el\u0151zm\u00e9nytiszt\u00edt\u00e1s","Chrome cache":"Chrome gyors\u00edt\u00f3t\u00e1r","Edge cache":"Edge gyors\u00edt\u00f3t\u00e1r","Firefox cache":"Firefox gyors\u00edt\u00f3t\u00e1r","All supported browser caches":"Minden t\u00e1mogatott b\u00f6ng\u00e9sz\u0151 gyors\u00edt\u00f3t\u00e1ra","Browsing/download history (guided native UI)":"B\u00f6ng\u00e9sz\u00e9si \u00e9s let\u00f6lt\u00e9si el\u0151zm\u00e9nyek (\u00fatmutat\u00f3)","Scan supported cache/temp categories":"T\u00e1mogatott gyors\u00edt\u00f3t\u00e1rak \u00e9s ideiglenes f\u00e1jlok felm\u00e9r\u00e9se","User temp files older than 7 days":"7 napn\u00e1l r\u00e9gebbi felhaszn\u00e1l\u00f3i ideiglenes f\u00e1jlok","DirectX shader cache":"DirectX shader-gyors\u00edt\u00f3t\u00e1r","Windows Storage settings (system temp, Recycle Bin, Windows.old)":"Windows t\u00e1rhelybe\u00e1ll\u00edt\u00e1sok (rendszerf\u00e1jlok, Lomt\u00e1r, Windows.old)","Delivery Optimization cache (admin)":"K\u00e9zbes\u00edt\u00e9soptimaliz\u00e1l\u00e1s gyors\u00edt\u00f3t\u00e1ra (rendszergazda)","DISM component store cleanup (admin, no ResetBase)":"DISM \u00f6sszetev\u0151t\u00e1r-tiszt\u00edt\u00e1s (rendszergazda, ResetBase n\u00e9lk\u00fcl)","NVIDIA/AMD shader caches older than 7 days (preview)":"7 napn\u00e1l r\u00e9gebbi NVIDIA/AMD shader-gyors\u00edt\u00f3t\u00e1rak (el\u0151n\u00e9zet)","Windows Disk Cleanup (guided thumbnail/system temp)":"Windows Lemezkarbantart\u00f3 (b\u00e9lyegk\u00e9pek, ideiglenes f\u00e1jlok)","Empty current-user Recycle Bin (permanent, separate authorization)":"Aktu\u00e1lis felhaszn\u00e1l\u00f3 Lomt\u00e1r\u00e1nak v\u00e9gleges \u00fcr\u00edt\u00e9se (k\u00fcl\u00f6n j\u00f3v\u00e1hagy\u00e1s)","NuGet HTTP download cache only":"Csak a NuGet HTTP let\u00f6lt\u00e9si gyors\u00edt\u00f3t\u00e1ra","Reset print spooler queue (admin, all pending jobs lost)":"Nyomtat\u00e1si sor \u00fcr\u00edt\u00e9se (rendszergazda, minden f\u00fcgg\u0151 feladat elveszik)","Reset Microsoft Store cache":"Microsoft Store gyors\u00edt\u00f3t\u00e1r alaphelyzetbe \u00e1ll\u00edt\u00e1sa","DISM RestoreHealth (admin)":"DISM RestoreHealth (rendszergazda)","SFC scan and repair (admin)":"SFC ellen\u0151rz\u00e9s \u00e9s jav\u00edt\u00e1s (rendszergazda)","Windows Update troubleshooter (guided)":"Windows Update hibaelh\u00e1r\u00edt\u00e1s (\u00fatmutat\u00f3)","Restart Explorer (guided)":"F\u00e1jlkezel\u0151 \u00fajraind\u00edt\u00e1sa (\u00fatmutat\u00f3)","DISM component store analysis (admin, read-only)":"DISM \u00f6sszetev\u0151t\u00e1r-elemz\u00e9s (rendszergazda, csak olvas\u00e1s)","Select an option":"V\u00e1lasszon egy lehet\u0151s\u00e9get","Privacy":"Adatv\u00e9delem","Applications":"Alkalmaz\u00e1sok","Browser":"B\u00f6ng\u00e9sz\u0151k","Disk":"Lemezter\u00fclet","Repair":"Jav\u00edt\u00e1s","Network":"H\u00e1l\u00f3zat","Report":"Jelent\u00e9s","Proceed? [y/N]":"Folytatja? [i/N]","Invalid option.":"\u00c9rv\u00e9nytelen v\u00e1laszt\u00e1s.","Press Enter to return":"A visszal\u00e9p\u00e9shez nyomja meg az Entert","Type EMPTY to explicitly authorize permanent deletion":"A v\u00e9gleges t\u00f6rl\u00e9s j\u00f3v\u00e1hagy\u00e1s\u00e1hoz \u00edrja be: EMPTY","This permanently removes the current user Recycle Bin contents on all drives. Files cannot be restored from the bin afterward.":"Az aktu\u00e1lis felhaszn\u00e1l\u00f3 Lomt\u00e1r\u00e1nak tartalma minden meghajt\u00f3n v\u00e9gleg t\u00f6rl\u0151dik. A f\u00e1jlok ezut\u00e1n a Lomt\u00e1rb\u00f3l nem \u00e1ll\u00edthat\u00f3k vissza.","Inspect the Recycle Bin yourself before continuing.":"A folytat\u00e1s el\u0151tt ellen\u0151rizze a Lomt\u00e1r tartalm\u00e1t.","Clear only 7-Zip folder and copy destination history? Favorites and archive files are not targeted.":"Csak a 7-Zip mappa- \u00e9s m\u00e1sol\u00e1si el\u0151zm\u00e9nyeit t\u00f6rli? A kedvencek \u00e9s az arch\u00edvumf\u00e1jlok megmaradnak.","Remove local Office recent lists and pins?":"T\u00f6rli az Office helyi el\u0151zm\u00e9nyeit \u00e9s r\u00f6gz\u00edtett elemeit?","Clear Windows recent documents and suggestions?":"T\u00f6rli a Windows legut\u00f3bbi dokumentumlist\u00e1it \u00e9s javaslatait?","Reset Jump Lists and Quick Access, including pins?":"T\u00f6rli az ugr\u00f3list\u00e1kat \u00e9s a gyorsel\u00e9r\u00e9st, a r\u00f6gz\u00edtett elemekkel egy\u00fctt?","Clear Win+R recent command suggestions?":"T\u00f6rli a Win+R parancsel\u0151zm\u00e9nyeket?","Clear classic Paint recent file list?":"T\u00f6rli a klasszikus Paint legut\u00f3bbi f\u00e1jllist\u00e1j\u00e1t?","Clear classic Remote Desktop recent address list?":"T\u00f6rli a klasszikus T\u00e1voli asztal legut\u00f3bbi c\u00edmeit?","Clear Office and Windows recent lists AND pins?":"T\u00f6rli az Office \u00e9s Windows el\u0151zm\u00e9nyeit \u00c9S r\u00f6gz\u00edtett elemeit?","Remove the listed eligible cache/temp files? Save work and close applications first; old temp files can still be in use.":"T\u00f6rli a felsorolt gyors\u00edt\u00f3t\u00e1r- \u00e9s ideiglenes f\u00e1jlokat? El\u0151bb mentse munk\u00e1j\u00e1t \u00e9s z\u00e1rja be az alkalmaz\u00e1sokat; r\u00e9gi ideiglenes f\u00e1jlok is haszn\u00e1latban lehetnek.","Cancel ALL pending print jobs for all users and restart Spooler?":"T\u00f6rli MINDEN felhaszn\u00e1l\u00f3 \u00f6sszes f\u00fcgg\u0151 nyomtat\u00e1si feladat\u00e1t, \u00e9s \u00fajraind\u00edtja a nyomtat\u00e1sisor-kezel\u0151t?","Flush the Windows DNS resolver cache?":"\u00dcr\u00edti a Windows DNS-gyors\u00edt\u00f3t\u00e1r\u00e1t?","Reset Microsoft Store cache? Store may open afterward.":"Alaphelyzetbe \u00e1ll\u00edtja a Microsoft Store gyors\u00edt\u00f3t\u00e1r\u00e1t? Az \u00c1ruh\u00e1z megny\u00edlhat.","Run DISM RestoreHealth? This may download repair content through Windows Update.":"Futtatja a DISM RestoreHealth jav\u00edt\u00e1st? A Windows Update jav\u00edt\u00e1si f\u00e1jlokat t\u00f6lthet le.","Scan and repair Windows system files?":"Ellen\u0151rzi \u00e9s jav\u00edtja a Windows rendszerf\u00e1jljait?","Analyze component store size and cleanup recommendation (no changes)?":"Elemzi az \u00f6sszetev\u0151t\u00e1r m\u00e9ret\u00e9t \u00e9s a tiszt\u00edt\u00e1si javaslatot (m\u00f3dos\u00edt\u00e1s n\u00e9lk\u00fcl)?","Remove unpinned Delivery Optimization cached files?":"T\u00f6rli a k\u00e9zbes\u00edt\u00e9soptimaliz\u00e1l\u00e1s nem r\u00f6gz\u00edtett gyors\u00edt\u00f3t\u00e1rf\u00e1jljait?","Run supported DISM StartComponentCleanup? Avoid during updates; may take time.":"Futtatja a DISM StartComponentCleanup m\u0171veletet? Friss\u00edt\u00e9s k\u00f6zben ne ind\u00edtsa el; hosszabb ideig tarthat.","Reset Winsock catalog? VPN/security network providers may require repair. Do not do this over a remote session. Restart manually afterward.":"Alaphelyzetbe \u00e1ll\u00edtja a Winsock katal\u00f3gust? VPN- \u00e9s biztons\u00e1gi h\u00e1l\u00f3zati \u00f6sszetev\u0151k jav\u00edt\u00e1sra szorulhatnak. T\u00e1voli munkamenetben ne futtassa. Ut\u00e1na k\u00e9zzel ind\u00edtsa \u00fajra a g\u00e9pet.","Clear only the NuGet HTTP download cache? Later restores may need network access. Installed packages and global-packages are not targeted.":"Csak a NuGet HTTP let\u00f6lt\u00e9si gyors\u00edt\u00f3t\u00e1r\u00e1t t\u00f6rli? A k\u00e9s\u0151bbi csomag-vissza\u00e1ll\u00edt\u00e1shoz internetkapcsolat kellhet. A telep\u00edtett \u00e9s glob\u00e1lis csomagok megmaradnak.","Save a local text report containing action names, times and aggregate results? No personal file paths or usernames are included.":"Menti a helyi sz\u00f6veges jelent\u00e9st a m\u0171veletek nev\u00e9vel, idej\u00e9vel \u00e9s \u00f6sszes\u00edtett eredm\u00e9nyeivel? Nem tartalmaz szem\u00e9lyes f\u00e1jl\u00fatvonalakat vagy felhaszn\u00e1l\u00f3neveket."}
+{"Privacy and history":"Adatv\u00e9delem \u00e9s el\u0151zm\u00e9nyek","Browser cleanup":"B\u00f6ng\u00e9sz\u0151k tiszt\u00edt\u00e1sa","Disk space cleanup":"Lemezter\u00fclet felszabad\u00edt\u00e1sa","Repair and maintenance":"Jav\u00edt\u00e1s \u00e9s karbantart\u00e1s","Scan recoverable cache/temp space":"Felszabad\u00edthat\u00f3 gyors\u00edt\u00f3t\u00e1r \u00e9s ideiglenes f\u00e1jlok felm\u00e9r\u00e9se","Standard cache/temp cleanup (preview first)":"\u00c1ltal\u00e1nos gyors\u00edt\u00f3t\u00e1r-tiszt\u00edt\u00e1s (el\u0151zetes felm\u00e9r\u00e9ssel)","Application cleanup and repair":"Alkalmaz\u00e1sok tiszt\u00edt\u00e1sa \u00e9s jav\u00edt\u00e1sa","Network repair":"H\u00e1l\u00f3zati jav\u00edt\u00e1s","System overview (read-only diagnostics)":"Rendszer\u00e1ttekint\u00e9s (csak olvas\u00e1s)","Session report / export":"Munkamenet-jelent\u00e9s / export\u00e1l\u00e1s","Exit":"Kil\u00e9p\u00e9s","Back":"Vissza","LibreOffice recent documents (guided)":"LibreOffice legut\u00f3bbi dokumentumok (\u00fatmutat\u00f3)","VLC recent media (guided)":"VLC legut\u00f3bbi m\u00e9diaf\u00e1jlok (\u00fatmutat\u00f3)","Acrobat/Reader recent PDFs (guided)":"Acrobat/Reader legut\u00f3bbi PDF-ek (\u00fatmutat\u00f3)","WinRAR recent archives (guided)":"WinRAR legut\u00f3bbi arch\u00edvumok (\u00fatmutat\u00f3)","Notepad previous session (guided; save first)":"Jegyzett\u00f6mb el\u0151z\u0151 munkamenete (\u00fatmutat\u00f3; el\u0151bb ment\u00e9s)","Microsoft Teams reset (guided; local app data may be lost)":"Microsoft Teams alaphelyzetbe \u00e1ll\u00edt\u00e1sa (\u00fatmutat\u00f3; helyi adatok elveszhetnek)","OneDrive sync reset (guided)":"OneDrive szinkroniz\u00e1l\u00e1s alaphelyzetbe \u00e1ll\u00edt\u00e1sa (\u00fatmutat\u00f3)","Microsoft Office Quick Repair (guided)":"Microsoft Office gyorsjav\u00edt\u00e1s (\u00fatmutat\u00f3)","Installed application detection":"Telep\u00edtett alkalmaz\u00e1sok felismer\u00e9se","7-Zip folder/copy history (automatic)":"7-Zip mappa- \u00e9s m\u00e1sol\u00e1si el\u0151zm\u00e9nyek (automatikus)","View session report":"Munkamenet-jelent\u00e9s megtekint\u00e9se","Export local text report":"Helyi sz\u00f6veges jelent\u00e9s export\u00e1l\u00e1sa","Flush DNS resolver cache":"DNS-gyors\u00edt\u00f3t\u00e1r \u00fcr\u00edt\u00e9se","Winsock reset (admin, restart required)":"Winsock alaphelyzetbe \u00e1ll\u00edt\u00e1sa (rendszergazda, \u00fajraind\u00edt\u00e1s sz\u00fcks\u00e9ges)","Network troubleshooter (guided)":"H\u00e1l\u00f3zati hibaelh\u00e1r\u00edt\u00e1s (\u00fatmutat\u00f3)","Office history (includes local pins)":"Office-el\u0151zm\u00e9nyek (helyi r\u00f6gz\u00edt\u00e9sekkel egy\u00fctt)","Windows recent documents and Explorer suggestions":"Windows legut\u00f3bbi dokumentumok \u00e9s f\u00e1jlkezel\u0151-javaslatok","Jump Lists / Quick Access reset (includes pins)":"Ugr\u00f3list\u00e1k \u00e9s gyorsel\u00e9r\u00e9s t\u00f6rl\u00e9se (r\u00f6gz\u00edt\u00e9sekkel egy\u00fctt)","Run dialog history":"Futtat\u00e1s p\u00e1rbesz\u00e9dpanel el\u0151zm\u00e9nyei","Paint recent images (classic registry list)":"Paint legut\u00f3bbi k\u00e9pek (klasszikus be\u00e1ll\u00edt\u00e1sjegyz\u00e9klista)","Remote Desktop recent addresses (not credentials)":"T\u00e1voli asztal legut\u00f3bbi c\u00edmei (nem hiteles\u00edt\u0151 adatok)","Activity History settings":"Tev\u00e9kenys\u00e9gel\u0151zm\u00e9nyek be\u00e1ll\u00edt\u00e1sai","Explorer privacy settings":"F\u00e1jlkezel\u0151 adatv\u00e9delmi be\u00e1ll\u00edt\u00e1sai","Clipboard history (Settings)":"V\u00e1g\u00f3lapel\u0151zm\u00e9nyek (G\u00e9ph\u00e1z)","Windows Search history (Settings)":"Windows keres\u00e9si el\u0151zm\u00e9nyek (G\u00e9ph\u00e1z)","Original full Office/Windows history cleanup":"Teljes Office- \u00e9s Windows-el\u0151zm\u00e9nytiszt\u00edt\u00e1s","Chrome cache":"Chrome gyors\u00edt\u00f3t\u00e1r","Edge cache":"Edge gyors\u00edt\u00f3t\u00e1r","Firefox cache":"Firefox gyors\u00edt\u00f3t\u00e1r","All supported browser caches":"Minden t\u00e1mogatott b\u00f6ng\u00e9sz\u0151 gyors\u00edt\u00f3t\u00e1ra","Browsing/download history (guided native UI)":"B\u00f6ng\u00e9sz\u00e9si \u00e9s let\u00f6lt\u00e9si el\u0151zm\u00e9nyek (\u00fatmutat\u00f3)","Scan supported cache/temp categories":"T\u00e1mogatott gyors\u00edt\u00f3t\u00e1rak \u00e9s ideiglenes f\u00e1jlok felm\u00e9r\u00e9se","User temp files older than 7 days":"7 napn\u00e1l r\u00e9gebbi felhaszn\u00e1l\u00f3i ideiglenes f\u00e1jlok","DirectX shader cache":"DirectX shader-gyors\u00edt\u00f3t\u00e1r","Windows Storage settings (system temp, Recycle Bin, Windows.old)":"Windows t\u00e1rhelybe\u00e1ll\u00edt\u00e1sok (rendszerf\u00e1jlok, Lomt\u00e1r, Windows.old)","Delivery Optimization cache (admin)":"K\u00e9zbes\u00edt\u00e9soptimaliz\u00e1l\u00e1s gyors\u00edt\u00f3t\u00e1ra (rendszergazda)","DISM component store cleanup (admin, no ResetBase)":"DISM \u00f6sszetev\u0151t\u00e1r-tiszt\u00edt\u00e1s (rendszergazda, ResetBase n\u00e9lk\u00fcl)","NVIDIA/AMD shader caches older than 7 days (preview)":"7 napn\u00e1l r\u00e9gebbi NVIDIA/AMD shader-gyors\u00edt\u00f3t\u00e1rak (el\u0151n\u00e9zet)","Windows Disk Cleanup (guided thumbnail/system temp)":"Windows Lemezkarbantart\u00f3 (b\u00e9lyegk\u00e9pek, ideiglenes f\u00e1jlok)","Empty current-user Recycle Bin (permanent, separate authorization)":"Aktu\u00e1lis felhaszn\u00e1l\u00f3 Lomt\u00e1r\u00e1nak v\u00e9gleges \u00fcr\u00edt\u00e9se (k\u00fcl\u00f6n j\u00f3v\u00e1hagy\u00e1s)","NuGet HTTP download cache only":"Csak a NuGet HTTP let\u00f6lt\u00e9si gyors\u00edt\u00f3t\u00e1ra","Reset print spooler queue (admin, all pending jobs lost)":"Nyomtat\u00e1si sor \u00fcr\u00edt\u00e9se (rendszergazda, minden f\u00fcgg\u0151 feladat elveszik)","Reset Microsoft Store cache":"Microsoft Store gyors\u00edt\u00f3t\u00e1r alaphelyzetbe \u00e1ll\u00edt\u00e1sa","DISM RestoreHealth (admin)":"DISM RestoreHealth (rendszergazda)","SFC scan and repair (admin)":"SFC ellen\u0151rz\u00e9s \u00e9s jav\u00edt\u00e1s (rendszergazda)","Windows Update troubleshooter (guided)":"Windows Update hibaelh\u00e1r\u00edt\u00e1s (\u00fatmutat\u00f3)","Restart Explorer (guided)":"F\u00e1jlkezel\u0151 \u00fajraind\u00edt\u00e1sa (\u00fatmutat\u00f3)","DISM component store analysis (admin, read-only)":"DISM \u00f6sszetev\u0151t\u00e1r-elemz\u00e9s (rendszergazda, csak olvas\u00e1s)","Select an option":"V\u00e1lasszon egy lehet\u0151s\u00e9get","Privacy":"Adatv\u00e9delem","Applications":"Alkalmaz\u00e1sok","Browser":"B\u00f6ng\u00e9sz\u0151k","Disk":"Lemezter\u00fclet","Repair":"Jav\u00edt\u00e1s","Network":"H\u00e1l\u00f3zat","Report":"Jelent\u00e9s","Proceed? [y/N]":"Folytatja? [i/N]","Invalid option.":"\u00c9rv\u00e9nytelen v\u00e1laszt\u00e1s.","Press Enter to return":"A visszal\u00e9p\u00e9shez nyomja meg az Entert","Type EMPTY to explicitly authorize permanent deletion":"A v\u00e9gleges t\u00f6rl\u00e9s j\u00f3v\u00e1hagy\u00e1s\u00e1hoz \u00edrja be: EMPTY","This permanently removes the current user Recycle Bin contents on all drives. Files cannot be restored from the bin afterward.":"Az aktu\u00e1lis felhaszn\u00e1l\u00f3 Lomt\u00e1r\u00e1nak tartalma minden meghajt\u00f3n v\u00e9gleg t\u00f6rl\u0151dik. A f\u00e1jlok ezut\u00e1n a Lomt\u00e1rb\u00f3l nem \u00e1ll\u00edthat\u00f3k vissza.","Inspect the Recycle Bin yourself before continuing.":"A folytat\u00e1s el\u0151tt ellen\u0151rizze a Lomt\u00e1r tartalm\u00e1t.","Clear only 7-Zip folder and copy destination history? Favorites and archive files are not targeted.":"Csak a 7-Zip mappa- \u00e9s m\u00e1sol\u00e1si el\u0151zm\u00e9nyeit t\u00f6rli? A kedvencek \u00e9s az arch\u00edvumf\u00e1jlok megmaradnak.","Remove local Office recent lists and pins?":"T\u00f6rli az Office helyi el\u0151zm\u00e9nyeit \u00e9s r\u00f6gz\u00edtett elemeit?","Clear Windows recent documents and suggestions?":"T\u00f6rli a Windows legut\u00f3bbi dokumentumlist\u00e1it \u00e9s javaslatait?","Reset Jump Lists and Quick Access, including pins?":"T\u00f6rli az ugr\u00f3list\u00e1kat \u00e9s a gyorsel\u00e9r\u00e9st, a r\u00f6gz\u00edtett elemekkel egy\u00fctt?","Clear Win+R recent command suggestions?":"T\u00f6rli a Win+R parancsel\u0151zm\u00e9nyeket?","Clear classic Paint recent file list?":"T\u00f6rli a klasszikus Paint legut\u00f3bbi f\u00e1jllist\u00e1j\u00e1t?","Clear classic Remote Desktop recent address list?":"T\u00f6rli a klasszikus T\u00e1voli asztal legut\u00f3bbi c\u00edmeit?","Clear Office and Windows recent lists AND pins?":"T\u00f6rli az Office \u00e9s Windows el\u0151zm\u00e9nyeit \u00c9S r\u00f6gz\u00edtett elemeit?","Remove the listed eligible cache/temp files? Save work and close applications first; old temp files can still be in use.":"T\u00f6rli a felsorolt gyors\u00edt\u00f3t\u00e1r- \u00e9s ideiglenes f\u00e1jlokat? El\u0151bb mentse munk\u00e1j\u00e1t \u00e9s z\u00e1rja be az alkalmaz\u00e1sokat; r\u00e9gi ideiglenes f\u00e1jlok is haszn\u00e1latban lehetnek.","Cancel ALL pending print jobs for all users and restart Spooler?":"T\u00f6rli MINDEN felhaszn\u00e1l\u00f3 \u00f6sszes f\u00fcgg\u0151 nyomtat\u00e1si feladat\u00e1t, \u00e9s \u00fajraind\u00edtja a nyomtat\u00e1sisor-kezel\u0151t?","Flush the Windows DNS resolver cache?":"\u00dcr\u00edti a Windows DNS-gyors\u00edt\u00f3t\u00e1r\u00e1t?","Reset Microsoft Store cache? Store may open afterward.":"Alaphelyzetbe \u00e1ll\u00edtja a Microsoft Store gyors\u00edt\u00f3t\u00e1r\u00e1t? Az \u00c1ruh\u00e1z megny\u00edlhat.","Run DISM RestoreHealth? This may download repair content through Windows Update.":"Futtatja a DISM RestoreHealth jav\u00edt\u00e1st? A Windows Update jav\u00edt\u00e1si f\u00e1jlokat t\u00f6lthet le.","Scan and repair Windows system files?":"Ellen\u0151rzi \u00e9s jav\u00edtja a Windows rendszerf\u00e1jljait?","Analyze component store size and cleanup recommendation (no changes)?":"Elemzi az \u00f6sszetev\u0151t\u00e1r m\u00e9ret\u00e9t \u00e9s a tiszt\u00edt\u00e1si javaslatot (m\u00f3dos\u00edt\u00e1s n\u00e9lk\u00fcl)?","Remove unpinned Delivery Optimization cached files?":"T\u00f6rli a k\u00e9zbes\u00edt\u00e9soptimaliz\u00e1l\u00e1s nem r\u00f6gz\u00edtett gyors\u00edt\u00f3t\u00e1rf\u00e1jljait?","Run supported DISM StartComponentCleanup? Avoid during updates; may take time.":"Futtatja a DISM StartComponentCleanup m\u0171veletet? Friss\u00edt\u00e9s k\u00f6zben ne ind\u00edtsa el; hosszabb ideig tarthat.","Reset Winsock catalog? VPN/security network providers may require repair. Do not do this over a remote session. Restart manually afterward.":"Alaphelyzetbe \u00e1ll\u00edtja a Winsock katal\u00f3gust? VPN- \u00e9s biztons\u00e1gi h\u00e1l\u00f3zati \u00f6sszetev\u0151k jav\u00edt\u00e1sra szorulhatnak. T\u00e1voli munkamenetben ne futtassa. Ut\u00e1na k\u00e9zzel ind\u00edtsa \u00fajra a g\u00e9pet.","Clear only the NuGet HTTP download cache? Later restores may need network access. Installed packages and global-packages are not targeted.":"Csak a NuGet HTTP let\u00f6lt\u00e9si gyors\u00edt\u00f3t\u00e1r\u00e1t t\u00f6rli? A k\u00e9s\u0151bbi csomag-vissza\u00e1ll\u00edt\u00e1shoz internetkapcsolat kellhet. A telep\u00edtett \u00e9s glob\u00e1lis csomagok megmaradnak.","Save a local text report containing action names, times and aggregate results? No personal file paths or usernames are included.":"Menti a helyi sz\u00f6veges jelent\u00e9st a m\u0171veletek nev\u00e9vel, idej\u00e9vel \u00e9s \u00f6sszes\u00edtett eredm\u00e9nyeivel? Nem tartalmaz szem\u00e9lyes f\u00e1jl\u00fatvonalakat vagy felhaszn\u00e1l\u00f3neveket.","7-Zip folder/copy history cleanup incomplete.":"A 7-Zip mappa- \u00e9s m\u00e1sol\u00e1si el\u0151zm\u00e9nyeinek t\u00f6rl\u00e9se nem fejez\u0151d\u00f6tt be.","Unsafe recent-list path skipped.":"A nem biztons\u00e1gos el\u0151zm\u00e9nylista-\u00fatvonal kimaradt.","Office: removing local recent-file and recent-folder lists (including local pins).":"Office: a helyi f\u00e1jl- \u00e9s mappael\u0151zm\u00e9nyek t\u00f6rl\u00e9se (a r\u00f6gz\u00edtett elemekkel egy\u00fctt).","  Cloud recent files/favorites may return when Office synchronizes.":"  A felh\u0151ben t\u00e1rolt el\u0151zm\u00e9nyek \u00e9s kedvencek szinkroniz\u00e1l\u00e1skor visszat\u00e9rhetnek.","Windows: clearing recent-document usage lists and Explorer address/search suggestions.":"Windows: a legut\u00f3bbi dokumentumok, c\u00edm- \u00e9s keres\u00e9si javaslatok t\u00f6rl\u00e9se.","  Windows Shell recent documents cleared.":"  A Windows dokumentumel\u0151zm\u00e9nyei t\u00f6r\u00f6lve.","Windows: resetting cached Jump Lists, including user-pinned files/folders and Quick Access pins.":"Windows: az ugr\u00f3list\u00e1k \u00e9s a gyorsel\u00e9r\u00e9s t\u00f6rl\u00e9se, a r\u00f6gz\u00edtett f\u00e1jlokkal \u00e9s mapp\u00e1kkal egy\u00fctt.","  Pinned applications on the taskbar are not targeted.":"  A t\u00e1lc\u00e1ra r\u00f6gz\u00edtett alkalmaz\u00e1sok megmaradnak.","Windows activity history: finish through the supported Settings page.":"Windows tev\u00e9kenys\u00e9gel\u0151zm\u00e9nyek: fejezze be a t\u00f6rl\u00e9st a G\u00e9ph\u00e1zban.","  Select Clear / Clear history (Torles in Hungarian) if available.":"  Ha el\u00e9rhet\u0151, v\u00e1lassza az el\u0151zm\u00e9nyek t\u00f6rl\u00e9s\u00e9t.","  Optionally turn off Store my activity history on this device.":"  Ig\u00e9ny szerint kapcsolja ki a tev\u00e9kenys\u00e9gel\u0151zm\u00e9nyek t\u00e1rol\u00e1s\u00e1t ezen az eszk\u00f6z\u00f6n.","  Windows 11 has no Windows 10-style Timeline; settings vary by build.":"  A Windows 11 nem tartalmazza a Windows 10 id\u0151vonal\u00e1t; a be\u00e1ll\u00edt\u00e1sok verzi\u00f3f\u00fcgg\u0151k.","Could not open Settings. Use Settings > Privacy (and security) > Activity history, if available.":"A G\u00e9ph\u00e1z nem nyithat\u00f3 meg. Keresse az Adatv\u00e9delem (\u00e9s biztons\u00e1g) > Tev\u00e9kenys\u00e9gel\u0151zm\u00e9nyek men\u00fcpontot, ha el\u00e9rhet\u0151.","In File Explorer Options > General > Privacy, click Clear.":"A F\u00e1jlkezel\u0151 be\u00e1ll\u00edt\u00e1sai > \u00c1ltal\u00e1nos > Adatv\u00e9delem r\u00e9szn\u00e9l kattintson a T\u00f6rl\u00e9s gombra.","You can also turn off recent files and frequently used folders there.":"Itt a legut\u00f3bbi f\u00e1jlok \u00e9s gyakran haszn\u00e1lt mapp\u00e1k megjelen\u00edt\u00e9s\u00e9t is kikapcsolhatja.","Open File Explorer Options manually.":"Nyissa meg k\u00e9zzel a F\u00e1jlkezel\u0151 be\u00e1ll\u00edt\u00e1sait.","Selected automatic cleanup completed.":"A kiv\u00e1lasztott automatikus tiszt\u00edt\u00e1s befejez\u0151d\u00f6tt.","Cleanup was incomplete. Review warnings, close affected apps, sign out/in and retry if needed.":"A tiszt\u00edt\u00e1s nem teljes. Ellen\u0151rizze a figyelmeztet\u00e9seket, z\u00e1rja be az alkalmaz\u00e1sokat, sz\u00fcks\u00e9g eset\u00e9n jelentkezzen ki \u00e9s vissza, majd pr\u00f3b\u00e1lja \u00fajra.","Sign out and back in if Explorer still shows cached items.":"Ha a F\u00e1jlkezel\u0151 m\u00e9g mutat kor\u00e1bbi elemeket, jelentkezzen ki \u00e9s vissza.","Elevated session: use only for authorized system repair. Run user cache cleanup non-elevated.":"Rendszergazdai munkamenet: csak j\u00f3v\u00e1hagyott rendszerjav\u00edt\u00e1shoz. A felhaszn\u00e1l\u00f3i gyors\u00edt\u00f3t\u00e1rat norm\u00e1l jogosults\u00e1ggal tiszt\u00edtsa.","An inaccessible cache directory was skipped.":"Egy nem hozz\u00e1f\u00e9rhet\u0151 gyors\u00edt\u00f3t\u00e1rmappa kimaradt.","Run user cache/temp cleanup in a non-elevated PowerShell session. Elevated sessions are reserved for system repairs.":"A felhaszn\u00e1l\u00f3i gyors\u00edt\u00f3t\u00e1rat \u00e9s ideiglenes f\u00e1jlokat norm\u00e1l PowerShell-munkamenetben tiszt\u00edtsa. A rendszergazdai m\u00f3d rendszerjav\u00edt\u00e1sra szolg\u00e1l.","No eligible files found (or paths/apps skipped).":"Nem tal\u00e1lhat\u00f3 megfelel\u0151 f\u00e1jl (vagy egyes \u00fatvonalak, alkalmaz\u00e1sok kimaradtak).","Estimated logical file sizes; locked files may not be removable.":"Becs\u00fclt logikai f\u00e1jlm\u00e9retek; a z\u00e1rolt f\u00e1jlok t\u00f6rl\u00e9se sikertelen lehet.","RDP recent list cleanup incomplete.":"A T\u00e1voli asztal el\u0151zm\u00e9nyeinek t\u00f6rl\u00e9se nem teljes.","Open Chrome, Edge or Firefox in the intended profile and press Ctrl+Shift+Delete.":"Nyissa meg a Chrome, Edge vagy Firefox megfelel\u0151 profilj\u00e1t, majd nyomja meg a Ctrl+Shift+Delete billenty\u0171ket.","Choose the desired time range and ONLY browsing/download history (and cache if desired).":"V\u00e1lassza ki az id\u0151tartamot, \u00e9s CSAK a b\u00f6ng\u00e9sz\u00e9si \u00e9s let\u00f6lt\u00e9si el\u0151zm\u00e9nyeket (ig\u00e9ny szerint a gyors\u00edt\u00f3t\u00e1rat).","Leave cookies/site data, passwords, autofill, permissions and other items unchecked.":"A s\u00fctik, webhelyadatok, jelszavak, automatikus kit\u00f6lt\u00e9s, enged\u00e9lyek \u00e9s egy\u00e9b elemek maradjanak kijel\u00f6letlen\u00fcl.","Review sync settings first: deleting synced history can affect other devices.":"El\u0151bb ellen\u0151rizze a szinkroniz\u00e1l\u00e1st: a szinkroniz\u00e1lt el\u0151zm\u00e9nyek t\u00f6rl\u00e9se m\u00e1s eszk\u00f6z\u00f6kre is hat\u00e1ssal lehet.","Repeat for each profile. This tool does not modify browser history databases.":"Ism\u00e9telje meg minden \u00e9rintett profiln\u00e1l. Az eszk\u00f6z nem m\u00f3dos\u00edtja a b\u00f6ng\u00e9sz\u0151 el\u0151zm\u00e9ny-adatb\u00e1zisait.","Use 64-bit PowerShell for system maintenance.":"Rendszerkarbantart\u00e1shoz 64 bites PowerShell sz\u00fcks\u00e9ges.","Requires administrator privileges. Reopen PowerShell elevated under the same authorized user.":"Rendszergazdai jogosults\u00e1g sz\u00fcks\u00e9ges. Ind\u00edtsa \u00fajra a PowerShellt rendszergazdak\u00e9nt, ugyanazon jogosult felhaszn\u00e1l\u00f3 alatt.","Command completed; check application behavior.":"A parancs befejez\u0151d\u00f6tt; ellen\u0151rizze az alkalmaz\u00e1s m\u0171k\u00f6d\u00e9s\u00e9t.","Could not open the requested page. Follow the manual steps.":"A k\u00e9rt oldal nem nyithat\u00f3 meg. K\u00f6vesse a k\u00e9zi l\u00e9p\u00e9seket.","Installed application hints (registry registrations only; portable/Store apps may not appear).":"Telep\u00edtett alkalmaz\u00e1sok (be\u00e1ll\u00edt\u00e1sjegyz\u00e9k \u00e9s el\u00e9rhet\u0151 csomagadatok alapj\u00e1n; hordozhat\u00f3 alkalmaz\u00e1sok kimaradhatnak).","No installation, repair or inventory upload was performed.":"Nem t\u00f6rt\u00e9nt telep\u00edt\u00e9s, jav\u00edt\u00e1s vagy lelt\u00e1rfelt\u00f6lt\u00e9s.","Use a non-elevated session for current-user Recycle Bin cleanup.":"A felhaszn\u00e1l\u00f3i Lomt\u00e1r \u00fcr\u00edt\u00e9s\u00e9t norm\u00e1l jogosults\u00e1g\u00fa munkamenetben v\u00e9gezze.","Recycle Bin cmdlet unavailable. Use Windows Storage settings.":"A Lomt\u00e1r parancsa nem \u00e9rhet\u0151 el. Haszn\u00e1lja a Windows t\u00e1rhelybe\u00e1ll\u00edt\u00e1sait.","Recycle Bin clear command completed.":"A Lomt\u00e1r \u00fcr\u00edt\u00e9si parancsa befejez\u0151d\u00f6tt.","Recycle Bin clear did not complete; check the bin manually.":"A Lomt\u00e1r \u00fcr\u00edt\u00e9se nem teljes; ellen\u0151rizze k\u00e9zzel.","Use non-elevated PowerShell for developer cache cleanup.":"A fejleszt\u0151i gyors\u00edt\u00f3t\u00e1r tiszt\u00edt\u00e1s\u00e1hoz norm\u00e1l PowerShell sz\u00fcks\u00e9ges.",".NET CLI not found. No cleanup performed.":"A .NET parancssori eszk\u00f6z nem tal\u00e1lhat\u00f3. Nem t\u00f6rt\u00e9nt tiszt\u00edt\u00e1s.","NuGet HTTP cache command failed; an installed SDK is required.":"A NuGet HTTP gyors\u00edt\u00f3t\u00e1r parancsa sikertelen; telep\u00edtett SDK sz\u00fcks\u00e9ges.","Read-only diagnostic snapshot (no serial numbers or product keys).":"Csak olvashat\u00f3 diagnosztikai \u00e1ttekint\u00e9s (sorozatsz\u00e1mok \u00e9s term\u00e9kkulcsok n\u00e9lk\u00fcl).","Memory information unavailable.":"A mem\u00f3riaadatok nem \u00e9rhet\u0151k el.","Disk information unavailable.":"A lemezadatok nem \u00e9rhet\u0151k el.","Export reports from a non-elevated session.":"A jelent\u00e9st norm\u00e1l jogosults\u00e1g\u00fa munkamenetb\u0151l export\u00e1lja.","No recorded actions yet.":"M\u00e9g nincs r\u00f6gz\u00edtett m\u0171velet.","Restart Windows when ready.":"Ha k\u00e9szen \u00e1ll, ind\u00edtsa \u00fajra a Windowst.","Use Clear clipboard data and Win+V to review pinned items.":"Haszn\u00e1lja a v\u00e1g\u00f3lapadatok t\u00f6rl\u00e9s\u00e9t; a Win+V seg\u00edts\u00e9g\u00e9vel ellen\u0151rizze a r\u00f6gz\u00edtett elemeket.","Find Search history on this device and select Clear device search history.":"Keresse az eszk\u00f6z keres\u00e9si el\u0151zm\u00e9nyeit, \u00e9s v\u00e1lassza azok t\u00f6rl\u00e9s\u00e9t.","Complete Explorer settings, then press Enter":"Fejezze be a F\u00e1jlkezel\u0151 be\u00e1ll\u00edt\u00e1sait, majd nyomja meg az Entert","Review categories carefully; do not select Downloads unless explicitly authorized.":"Gondosan ellen\u0151rizze a kateg\u00f3ri\u00e1kat; a Let\u00f6lt\u00e9sek mapp\u00e1t csak k\u00fcl\u00f6n j\u00f3v\u00e1hagy\u00e1ssal v\u00e1lassza ki.","Open LibreOffice Start Center with no document open.":"Nyissa meg a LibreOffice kezd\u0151k\u00f6zpontj\u00e1t megnyitott dokumentum n\u00e9lk\u00fcl.","Open the Recent Documents dropdown and select Clear Recent Documents.":"A legut\u00f3bbi dokumentumok men\u00fcj\u00e9ben v\u00e1lassza az el\u0151zm\u00e9nyek t\u00f6rl\u00e9s\u00e9t.","Do not remove documents from disk.":"Ne t\u00f6r\u00f6lj\u00f6n dokumentumokat a lemezr\u0151l.","Open VLC > Media > Open Recent Media > Clear.":"VLC > M\u00e9dia > Legut\u00f3bbi m\u00e9dia megnyit\u00e1sa > T\u00f6rl\u00e9s.","Windows Jump Lists are handled separately in Privacy and history.":"A Windows ugr\u00f3list\u00e1i k\u00fcl\u00f6n t\u00f6r\u00f6lhet\u0151k az Adatv\u00e9delem \u00e9s el\u0151zm\u00e9nyek men\u00fcben.","Open Home > Recent. Select the desired entries and choose Remove from Recent if offered.":"Kezd\u0151lap > Legut\u00f3bbiak. Jel\u00f6lje ki az elemeket, majd v\u00e1lassza az elt\u00e1vol\u00edt\u00e1st a legut\u00f3bbiak k\u00f6z\u00fcl, ha el\u00e9rhet\u0151.","Do not choose Delete. Cloud and starred entries may be separate.":"Ne v\u00e1lassza a f\u00e1jl t\u00f6rl\u00e9s\u00e9t. A felh\u0151s \u00e9s csillagozott elemek k\u00fcl\u00f6n kezelhet\u0151k.","Open WinRAR > Options > Clear history (supported versions).":"WinRAR > Be\u00e1ll\u00edt\u00e1sok > El\u0151zm\u00e9nyek t\u00f6rl\u00e9se (t\u00e1mogatott verzi\u00f3kon).","Choose only the recent archive/path lists you want cleared.":"Csak a t\u00f6r\u00f6lni k\u00edv\u00e1nt arch\u00edvum- \u00e9s \u00fatvonalel\u0151zm\u00e9nyeket v\u00e1lassza.","Save every open tab that contains needed content before closing it.":"Bez\u00e1r\u00e1s el\u0151tt mentse az \u00f6sszes sz\u00fcks\u00e9ges tartalm\u00fa lapot.","On supported Windows 11 Notepad versions, open Settings and choose the option to start a new session.":"A Windows 11 Jegyzett\u00f6mb t\u00e1mogatott verzi\u00f3in a be\u00e1ll\u00edt\u00e1sokban v\u00e1lassza az \u00faj munkamenet ind\u00edt\u00e1s\u00e1t.","Do not delete the TabState or session storage; it can contain unsaved text.":"Ne t\u00f6r\u00f6lje a TabState mapp\u00e1t vagy a munkamenet t\u00e1rol\u00f3j\u00e1t; mentetlen sz\u00f6veget tartalmazhat.","Save work, fully quit Teams and check that any important local data is backed up.":"Mentse munk\u00e1j\u00e1t, l\u00e9pjen ki teljesen a Teamsb\u0151l, \u00e9s ellen\u0151rizze a fontos helyi adatok ment\u00e9s\u00e9t.","For new Teams: Installed apps > Microsoft Teams > Advanced options > Reset.":"\u00daj Teams: Telep\u00edtett alkalmaz\u00e1sok > Microsoft Teams > Speci\u00e1lis be\u00e1ll\u00edt\u00e1sok > Alaphelyzetbe \u00e1ll\u00edt\u00e1s.","Reset removes local app data/preferences and may require signing in again.":"Az alaphelyzetbe \u00e1ll\u00edt\u00e1s t\u00f6rli a helyi alkalmaz\u00e1sadatokat \u00e9s be\u00e1ll\u00edt\u00e1sokat; \u00faj bejelentkez\u00e9s sz\u00fcks\u00e9ges lehet.","Use only for client problems, not missing server-side chats/messages.":"Csak klienshib\u00e1kn\u00e1l haszn\u00e1lja, ne a szerveren hi\u00e1nyz\u00f3 \u00fczenetek jav\u00edt\u00e1s\u00e1ra.","Check sync status first; safeguard unsynced changes and pause other file operations.":"El\u0151bb ellen\u0151rizze a szinkroniz\u00e1l\u00e1st; mentse a m\u00e9g nem szinkroniz\u00e1lt m\u00f3dos\u00edt\u00e1sokat, \u00e9s \u00e1ll\u00edtsa le az egy\u00e9b f\u00e1jlm\u0171veleteket.","Use the official OneDrive /reset procedure in the current user session.":"K\u00f6vesse a hivatalos OneDrive /reset elj\u00e1r\u00e1st az aktu\u00e1lis felhaszn\u00e1l\u00f3 munkamenet\u00e9ben.","A reset causes a full sync and you may need to select folders again.":"Az alaphelyzetbe \u00e1ll\u00edt\u00e1s teljes szinkroniz\u00e1l\u00e1st ind\u00edt; a mapp\u00e1kat \u00fajra ki kellhet v\u00e1lasztani.","Open the following official instructions in a browser:":"Nyissa meg a k\u00f6vetkez\u0151 hivatalos \u00fatmutat\u00f3t a b\u00f6ng\u00e9sz\u0151ben:","Save and close all Office applications.":"Mentse munk\u00e1j\u00e1t, \u00e9s z\u00e1rja be az \u00f6sszes Office-alkalmaz\u00e1st.","Installed apps > Microsoft 365 / Microsoft Office > Modify > Quick Repair.":"Telep\u00edtett alkalmaz\u00e1sok > Microsoft 365 / Microsoft Office > M\u00f3dos\u00edt\u00e1s > Gyorsjav\u00edt\u00e1s.","For MSI installations use Programs and Features > Change > Repair.":"MSI-telep\u00edt\u00e9s eset\u00e9n: Programok \u00e9s szolg\u00e1ltat\u00e1sok > M\u00f3dos\u00edt\u00e1s > Jav\u00edt\u00e1s.","This repairs the installed suite; do not select uninstall.":"Ez a telep\u00edtett csomagot jav\u00edtja; ne v\u00e1lassza az elt\u00e1vol\u00edt\u00e1st.","Open Settings > Network & Internet and run the network troubleshooter where available.":"Nyissa meg a G\u00e9ph\u00e1z > H\u00e1l\u00f3zat \u00e9s internet men\u00fct, \u00e9s futtassa a h\u00e1l\u00f3zati hibaelh\u00e1r\u00edt\u00f3t, ha el\u00e9rhet\u0151.","Avoid Network reset unless specifically needed; it can remove adapter and VPN configuration.":"A h\u00e1l\u00f3zat alaphelyzetbe \u00e1ll\u00edt\u00e1s\u00e1t csak indokolt esetben haszn\u00e1lja; t\u00f6r\u00f6lheti az adapter- \u00e9s VPN-be\u00e1ll\u00edt\u00e1sokat.","Choose the system drive, then select Thumbnails or Temporary files as intended.":"V\u00e1lassza a rendszermeghajt\u00f3t, majd ig\u00e9ny szerint a b\u00e9lyegk\u00e9peket vagy ideiglenes f\u00e1jlokat.","Review every checkbox. Do not select Downloads, Recycle Bin or previous Windows installations without authorization.":"Ellen\u0151rizze az \u00f6sszes jel\u00f6l\u0151n\u00e9gyzetet. K\u00fcl\u00f6n j\u00f3v\u00e1hagy\u00e1s n\u00e9lk\u00fcl ne v\u00e1lassza a Let\u00f6lt\u00e9seket, a Lomt\u00e1rat vagy a kor\u00e1bbi Windows-telep\u00edt\u00e9seket.","Make sure no update is actively installing and restart if Windows requests it.":"Ellen\u0151rizze, hogy nem fut friss\u00edt\u00e9stelep\u00edt\u00e9s; ha a Windows k\u00e9ri, ind\u00edtsa \u00fajra a g\u00e9pet.","Open Settings > Troubleshoot > Other troubleshooters > Windows Update (or Get Help on newer builds).":"G\u00e9ph\u00e1z > Hibaelh\u00e1r\u00edt\u00e1s > Egy\u00e9b hibaelh\u00e1r\u00edt\u00f3k > Windows Update (\u00fajabb verzi\u00f3kon Seg\u00edts\u00e9g k\u00e9r\u00e9se).","This tool does not delete the SoftwareDistribution folder or update history.":"Az eszk\u00f6z nem t\u00f6rli a SoftwareDistribution mapp\u00e1t vagy a friss\u00edt\u00e9si el\u0151zm\u00e9nyeket.","Finish any file copies and save work.":"Fejezze be a f\u00e1jlm\u00e1sol\u00e1sokat, \u00e9s mentse munk\u00e1j\u00e1t.","Open Task Manager (Ctrl+Shift+Esc), select Windows Explorer, then Restart.":"Nyissa meg a Feladatkezel\u0151t (Ctrl+Shift+Esc), v\u00e1lassza a Windows Int\u00e9z\u0151t, majd az \u00dajraind\u00edt\u00e1s lehet\u0151s\u00e9get.","This interrupts Explorer windows and the taskbar temporarily.":"A F\u00e1jlkezel\u0151 ablakai \u00e9s a t\u00e1lca \u00e1tmenetileg megszakadnak.","LibreOffice recent documents":"LibreOffice dokumentumel\u0151zm\u00e9nyek","VLC recent media":"VLC m\u00e9diael\u0151zm\u00e9nyek","Acrobat/Reader recent PDFs":"Acrobat/Reader PDF-el\u0151zm\u00e9nyek","WinRAR recent archives":"WinRAR arch\u00edvumel\u0151zm\u00e9nyek","Notepad session":"Jegyzett\u00f6mb munkamenet","Microsoft Teams reset":"Microsoft Teams alaphelyzetbe \u00e1ll\u00edt\u00e1sa","OneDrive sync reset":"OneDrive szinkroniz\u00e1l\u00e1s alaphelyzetbe \u00e1ll\u00edt\u00e1sa","Office Quick Repair":"Office gyorsjav\u00edt\u00e1s","Network troubleshooter":"H\u00e1l\u00f3zati hibaelh\u00e1r\u00edt\u00e1s","Windows Disk Cleanup":"Windows Lemezkarbantart\u00f3","Windows Update troubleshooting":"Windows Update hibaelh\u00e1r\u00edt\u00e1s","Restart Explorer":"F\u00e1jlkezel\u0151 \u00fajraind\u00edt\u00e1sa","Detected":"\u00c9szlelve","Not detected":"Nem \u00e9szlelhet\u0151","{0} files removed; {1:N1} MiB logical size; {2} skipped/failed":"{0} f\u00e1jl t\u00f6r\u00f6lve; {1:N1} MiB logikai m\u00e9ret; {2} kihagyva/sikertelen","OS: {0} | Build {1}":"Rendszer: {0} | Build {1}","Office: {0}":"Office: {0}","User: {0} | Admin: {1}":"Felhaszn\u00e1l\u00f3: {0} | Rendszergazda: {1}","UI: {0}":"Nyelv: {0}","Disk: {0:N1} GiB free":"Lemez: {0:N1} GiB szabad","Brave cache":"Brave gyors\u00edt\u00f3t\u00e1r"}
 '@ | ConvertFrom-Json
     $uiLanguage = if ($Language -ne 'Auto') { $Language } elseif ((Get-UICulture).TwoLetterISOLanguageName -eq 'hu') { 'hu' } else { 'en' }
 
@@ -73,12 +73,13 @@ param(
                 }
             }
             return $true
-        } catch { Write-Warning '7-Zip folder/copy history cleanup incomplete.'; return $false }
+        } catch { Write-Warning (Get-UiText '7-Zip folder/copy history cleanup incomplete.'); return $false }
     }
 
     function Confirm-Action([string]$Message) {
-        Write-Host $Message -ForegroundColor Yellow
-        return ((Read-Host 'Proceed? [y/N]') -eq 'y')
+        Write-Host (Get-UiText $Message) -ForegroundColor Yellow
+        $answer = Read-UiChoice 'Proceed? [y/N]'
+        return ($answer -eq 'y' -or ($uiLanguage -eq 'hu' -and $answer -eq 'i'))
     }
 
     function Remove-HistoryKey([string]$Path) {
@@ -96,7 +97,7 @@ param(
         $ok = $true
         try {
             if (-not (Test-Path -LiteralPath $Directory -PathType Container)) { return $true }
-            if (-not (Test-PlainPath $Directory)) { Write-Warning 'Unsafe recent-list path skipped.'; return $false }
+            if (-not (Test-PlainPath $Directory)) { Write-Warning (Get-UiText 'Unsafe recent-list path skipped.'); return $false }
             $files = @(Get-ChildItem -LiteralPath $Directory -File -Force -ErrorAction Stop | Where-Object { $Extensions -contains $_.Extension })
             foreach ($file in $files) {
                 try { if (-not (Test-PlainPath $file.FullName)) { $ok = $false; continue }; Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop }
@@ -119,7 +120,7 @@ param(
 
     function Clear-OfficeHistory {
         if (-not (Test-OfficeClosed)) { return $false }
-        Write-Host 'Office: removing local recent-file and recent-folder lists (including local pins).'
+        Write-Host (Get-UiText 'Office: removing local recent-file and recent-folder lists (including local pins).')
         $ok = $true
         # 14.0 = 2010; 15.0 = 2013; 16.0 = 2016, 2019, 2021, 2024, Microsoft 365.
         foreach ($version in @('14.0','15.0','16.0')) {
@@ -142,12 +143,12 @@ param(
             }
         }
         if (-not (Remove-ListFiles $officeRecent @('.lnk','.url'))) { $ok = $false }
-        Write-Host '  Cloud recent files/favorites may return when Office synchronizes.' -ForegroundColor Yellow
+        Write-Host (Get-UiText '  Cloud recent files/favorites may return when Office synchronizes.') -ForegroundColor Yellow
         return $ok
     }
 
     function Clear-WindowsRecent {
-        Write-Host 'Windows: clearing recent-document usage lists and Explorer address/search suggestions.'
+        Write-Host (Get-UiText 'Windows: clearing recent-document usage lists and Explorer address/search suggestions.')
         $ok = $true
         # Supported Windows Shell API. Do not remove arbitrary user files.
         try {
@@ -164,7 +165,7 @@ namespace Cellnet {
 '@
             }
             [Cellnet.HistoryShell]::SHAddToRecentDocs(2, [IntPtr]::Zero)
-            Write-Host '  Windows Shell recent documents cleared.' -ForegroundColor Green
+            Write-Host (Get-UiText '  Windows Shell recent documents cleared.') -ForegroundColor Green
         } catch { $ok = $false; Write-Warning "Shell clear failed: $($_.Exception.Message)" }
         if (-not (Remove-ListFiles $windowsRecent @('.lnk','.url'))) { $ok = $false }
         foreach ($leaf in @('TypedPaths','WordWheelQuery')) {
@@ -174,40 +175,40 @@ namespace Cellnet {
     }
 
     function Reset-JumpLists {
-        Write-Host 'Windows: resetting cached Jump Lists, including user-pinned files/folders and Quick Access pins.'
+        Write-Host (Get-UiText 'Windows: resetting cached Jump Lists, including user-pinned files/folders and Quick Access pins.')
         $ok = $true
         if (-not (Remove-ListFiles (Join-Path $windowsRecent 'AutomaticDestinations') @('.automaticDestinations-ms'))) { $ok = $false }
         if (-not (Remove-ListFiles (Join-Path $windowsRecent 'CustomDestinations') @('.customDestinations-ms'))) { $ok = $false }
-        Write-Host '  Pinned applications on the taskbar are not targeted.'
+        Write-Host (Get-UiText '  Pinned applications on the taskbar are not targeted.')
         return $ok
     }
 
     function Open-ActivitySettings {
-        Write-Host 'Windows activity history: finish through the supported Settings page.' -ForegroundColor Cyan
-        Write-Host '  Select Clear / Clear history (Torles in Hungarian) if available.'
-        Write-Host '  Optionally turn off Store my activity history on this device.'
-        Write-Host '  Windows 11 has no Windows 10-style Timeline; settings vary by build.'
+        Write-Host (Get-UiText 'Windows activity history: finish through the supported Settings page.') -ForegroundColor Cyan
+        Write-Host (Get-UiText '  Select Clear / Clear history (Torles in Hungarian) if available.')
+        Write-Host (Get-UiText '  Optionally turn off Store my activity history on this device.')
+        Write-Host (Get-UiText '  Windows 11 has no Windows 10-style Timeline; settings vary by build.')
         try { Start-Process 'ms-settings:privacy-activityhistory' -ErrorAction Stop }
-        catch { Write-Warning 'Could not open Settings. Use Settings > Privacy (and security) > Activity history, if available.' }
+        catch { Write-Warning (Get-UiText 'Could not open Settings. Use Settings > Privacy (and security) > Activity history, if available.') }
     }
 
     function Open-ExplorerOptions {
-        Write-Host 'In File Explorer Options > General > Privacy, click Clear.'
-        Write-Host 'You can also turn off recent files and frequently used folders there.'
+        Write-Host (Get-UiText 'In File Explorer Options > General > Privacy, click Clear.')
+        Write-Host (Get-UiText 'You can also turn off recent files and frequently used folders there.')
         try { Start-Process 'control.exe' -ArgumentList 'folders' -ErrorAction Stop }
-        catch { Write-Warning 'Open File Explorer Options manually.' }
+        catch { Write-Warning (Get-UiText 'Open File Explorer Options manually.') }
     }
 
     function Show-Result([bool]$Ok) {
-        if ($Ok) { Write-Host 'Selected automatic cleanup completed.' -ForegroundColor Green }
-        else { Write-Warning 'Cleanup was incomplete. Review warnings, close affected apps, sign out/in and retry if needed.' }
-        Write-Host 'Sign out and back in if Explorer still shows cached items.'
+        if ($Ok) { Write-Host (Get-UiText 'Selected automatic cleanup completed.') -ForegroundColor Green }
+        else { Write-Warning (Get-UiText 'Cleanup was incomplete. Review warnings, close affected apps, sign out/in and retry if needed.') }
+        Write-Host (Get-UiText 'Sign out and back in if Explorer still shows cached items.')
     }
 
 
     $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     $local = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
-    if ($isAdmin) { Write-Warning 'Elevated session: use only for authorized system repair. Run user cache cleanup non-elevated.' }
+    if ($isAdmin) { Write-Warning (Get-UiText 'Elevated session: use only for authorized system repair. Run user cache cleanup non-elevated.') }
     $report = New-Object 'System.Collections.Generic.List[string]'
 
     function Add-Report([string]$Label, [string]$Result) {
@@ -249,7 +250,7 @@ namespace Cellnet {
             $dir = $pending.Pop()
             if (-not (Test-PlainPath $dir)) { continue }
             try { $children = @(Get-ChildItem -LiteralPath $dir -Force -ErrorAction Stop) }
-            catch { Write-Warning 'An inaccessible cache directory was skipped.'; continue }
+            catch { Write-Warning (Get-UiText 'An inaccessible cache directory was skipped.'); continue }
             foreach ($item in $children) {
                 if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
                 if ($item.PSIsContainer) { $pending.Push($item.FullName) }
@@ -274,7 +275,8 @@ namespace Cellnet {
         }
         foreach ($browser in @(
             @{ Label='Chrome'; Base='Google\Chrome\User Data'; Apps=@('chrome') },
-            @{ Label='Edge'; Base='Microsoft\Edge\User Data'; Apps=@('msedge') }
+            @{ Label='Edge'; Base='Microsoft\Edge\User Data'; Apps=@('msedge') },
+            @{ Label='Brave'; Base='BraveSoftware\Brave-Browser\User Data'; Apps=@('brave') }
         )) {
             $base = Join-Path $local $browser.Base
             if (-not (Test-PlainPath $base)) { continue }
@@ -296,10 +298,10 @@ namespace Cellnet {
 
     function Invoke-CacheCleanup([string]$Category = '*', [switch]$ScanOnly) {
         if ($isAdmin -and -not $ScanOnly) {
-            Write-Warning 'Run user cache/temp cleanup in a non-elevated PowerShell session. Elevated sessions are reserved for system repairs.'
+            Write-Warning (Get-UiText 'Run user cache/temp cleanup in a non-elevated PowerShell session. Elevated sessions are reserved for system repairs.')
             return
         }
-        $targets = @(Get-CacheTargets | Where-Object { if ($Category -eq 'Browsers') { $_.Label -in @('Chrome cache','Edge cache','Firefox cache') } elseif ($Category -eq 'Standard') { $_.Label -in @('User temp (older than 7 days)','DirectX shader cache','Chrome cache','Edge cache','Firefox cache') } elseif ($Category -eq 'GPU') { $_.Label -in @('NVIDIA shader cache','AMD shader cache') } else { $_.Label -like $Category } })
+        $targets = @(Get-CacheTargets | Where-Object { if ($Category -eq 'Browsers') { $_.Label -in @('Chrome cache','Edge cache','Firefox cache','Brave cache') } elseif ($Category -eq 'Standard') { $_.Label -in @('User temp (older than 7 days)','DirectX shader cache','Chrome cache','Edge cache','Firefox cache','Brave cache') } elseif ($Category -eq 'GPU') { $_.Label -in @('NVIDIA shader cache','AMD shader cache') } else { $_.Label -like $Category } })
         $plan = New-Object 'System.Collections.Generic.List[object]'
         $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($target in $targets) {
@@ -310,8 +312,8 @@ namespace Cellnet {
                 }
             }
         }
-        if (-not $plan.Count) { Write-Host 'No eligible files found (or paths/apps skipped).'; return }
-        Write-Host 'Estimated logical file sizes; locked files may not be removable.' -ForegroundColor Cyan
+        if (-not $plan.Count) { Write-Host (Get-UiText 'No eligible files found (or paths/apps skipped).'); return }
+        Write-Host (Get-UiText 'Estimated logical file sizes; locked files may not be removable.') -ForegroundColor Cyan
         foreach ($group in @($plan | Group-Object Label)) {
             $bytes = ($group.Group | Measure-Object Bytes -Sum).Sum
             Write-Host ('  {0,-35} {1,8:N1} MiB ({2} files)' -f $group.Name, ($bytes / 1MB), $group.Count)
@@ -333,7 +335,7 @@ namespace Cellnet {
                 } catch { $skipped++ }
             }
         }
-        $summary = '{0} files removed; {1:N1} MiB logical size; {2} skipped/failed' -f $deleted, ($bytesRemoved / 1MB), $skipped
+        $summary = (Get-UiText '{0} files removed; {1:N1} MiB logical size; {2} skipped/failed') -f $deleted, ($bytesRemoved / 1MB), $skipped
         Write-Host $summary -ForegroundColor Cyan
         Add-Report "Cache cleanup ($Category)" $summary
     }
@@ -357,22 +359,22 @@ namespace Cellnet {
                 }
             }
             return $true
-        } catch { Write-Warning 'RDP recent list cleanup incomplete.'; return $false }
+        } catch { Write-Warning (Get-UiText 'RDP recent list cleanup incomplete.'); return $false }
     }
 
     function Open-BrowserHistoryGuide {
-        Write-Host 'Open Chrome, Edge or Firefox in the intended profile and press Ctrl+Shift+Delete.'
-        Write-Host 'Choose the desired time range and ONLY browsing/download history (and cache if desired).'
-        Write-Host 'Leave cookies/site data, passwords, autofill, permissions and other items unchecked.'
-        Write-Host 'Review sync settings first: deleting synced history can affect other devices.'
-        Write-Host 'Repeat for each profile. This tool does not modify browser history databases.'
+        Write-Host (Get-UiText 'Open Chrome, Edge or Firefox in the intended profile and press Ctrl+Shift+Delete.')
+        Write-Host (Get-UiText 'Choose the desired time range and ONLY browsing/download history (and cache if desired).')
+        Write-Host (Get-UiText 'Leave cookies/site data, passwords, autofill, permissions and other items unchecked.')
+        Write-Host (Get-UiText 'Review sync settings first: deleting synced history can affect other devices.')
+        Write-Host (Get-UiText 'Repeat for each profile. This tool does not modify browser history databases.')
     }
 
     function Invoke-Repair([string]$Label, [string]$Prompt, [scriptblock]$Action, [switch]$Admin) {
-        if ($Admin -and [Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { Write-Warning 'Use 64-bit PowerShell for system maintenance.'; return }
-        if ($Admin -and -not $isAdmin) { Write-Warning 'Requires administrator privileges. Reopen PowerShell elevated under the same authorized user.'; return }
+        if ($Admin -and [Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { Write-Warning (Get-UiText 'Use 64-bit PowerShell for system maintenance.'); return }
+        if ($Admin -and -not $isAdmin) { Write-Warning (Get-UiText 'Requires administrator privileges. Reopen PowerShell elevated under the same authorized user.'); return }
         if (-not (Confirm-Action $Prompt)) { return }
-        try { & $Action; Write-Host 'Command completed; check application behavior.' -ForegroundColor Green; Add-Report $Label 'Command completed' }
+        try { & $Action; Write-Host (Get-UiText 'Command completed; check application behavior.') -ForegroundColor Green; Add-Report $Label 'Command completed' }
         catch { Write-Warning $_.Exception.Message; Add-Report $Label 'Failed or incomplete' }
     }
 
@@ -409,11 +411,11 @@ namespace Cellnet {
 
     function Show-Guide([string]$Label, [string[]]$Steps, [string]$Settings = '') {
         Write-Host ""
-        Write-Host $Label -ForegroundColor Cyan
-        foreach ($step in $Steps) { Write-Host "  $step" }
+        Write-Host (Get-UiText $Label) -ForegroundColor Cyan
+        foreach ($step in $Steps) { Write-Host ('  ' + (Get-UiText $step)) }
         if ($Settings) {
             try { Start-Process $Settings -ErrorAction Stop }
-            catch { Write-Warning 'Could not open the requested page. Follow the manual steps.' }
+            catch { Write-Warning (Get-UiText 'Could not open the requested page. Follow the manual steps.') }
         }
         Add-Report $Label 'Instructions displayed; manual action not verified'
         [void](Read-UiChoice 'Press Enter to return')
@@ -432,17 +434,27 @@ namespace Cellnet {
                 }
             }
         }
+        if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {
+            try {
+                foreach ($pkg in @(Get-AppxPackage -ErrorAction Stop)) {
+                    if ($pkg.Name -eq 'MSTeams') { $names += 'Microsoft Teams' }
+                    if ($pkg.Name -eq 'Microsoft.WindowsNotepad') { $names += 'Windows Notepad (Store)' }
+                }
+            } catch { } # Registry-based detection remains available.
+        }
         foreach ($app in @(
             @{ Name='Google Chrome'; Pattern='Google Chrome' },
             @{ Name='Microsoft Edge'; Pattern='Microsoft Edge' },
             @{ Name='Mozilla Firefox'; Pattern='Mozilla Firefox' },
+            @{ Name='Brave'; Pattern='^Brave( Browser)?$' },
             @{ Name='LibreOffice'; Pattern='LibreOffice' },
             @{ Name='VLC'; Pattern='VLC media player' },
             @{ Name='Adobe Acrobat/Reader'; Pattern='Adobe Acrobat|Adobe Reader' },
             @{ Name='WinRAR'; Pattern='WinRAR' },
             @{ Name='7-Zip'; Pattern='7-Zip' },
             @{ Name='Microsoft OneDrive'; Pattern='Microsoft OneDrive' },
-            @{ Name='Microsoft Teams (desktop)'; Pattern='Microsoft Teams' }
+            @{ Name='Microsoft Teams'; Pattern='Microsoft Teams' },
+            @{ Name='Windows Notepad (Store)'; Pattern='Windows Notepad \(Store\)' }
         )) {
             $found = @($names | Where-Object { $_ -match $app.Pattern }).Count -gt 0
             [pscustomobject]@{ Name=$app.Name; Detected=$found }
@@ -450,55 +462,55 @@ namespace Cellnet {
     }
 
     function Show-AppInventory([switch]$NoPause) {
-        Write-Host 'Installed application hints (registry registrations only; portable/Store apps may not appear).'
+        Write-Host (Get-UiText 'Installed application hints (registry registrations only; portable/Store apps may not appear).')
         foreach ($app in @(Get-AppInventory)) {
-            $status = if ($app.Detected) { 'Detected' } else { 'Not detected' }
+            $status = if ($app.Detected) { Get-UiText 'Detected' } else { Get-UiText 'Not detected' }
             Write-Host ('  {0,-28} {1}' -f $app.Name,$status)
         }
         if (Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue) { Write-Host '  .NET CLI available on PATH (SDK availability not verified)' }
-        Write-Host 'No installation, repair or inventory upload was performed.'
+        Write-Host (Get-UiText 'No installation, repair or inventory upload was performed.')
         if (-not $NoPause) { [void](Read-UiChoice 'Press Enter to return') }
     }
 
     function Clear-UserRecycleBin {
-        if ($isAdmin) { Write-Warning 'Use a non-elevated session for current-user Recycle Bin cleanup.'; return }
-        if (-not (Get-Command Clear-RecycleBin -ErrorAction SilentlyContinue)) { Write-Warning 'Recycle Bin cmdlet unavailable. Use Windows Storage settings.'; return }
-        Write-Warning 'This permanently removes the current user Recycle Bin contents on all drives. Files cannot be restored from the bin afterward.'
-        Write-Host 'Inspect the Recycle Bin yourself before continuing.'
-        if ((Read-Host 'Type EMPTY to explicitly authorize permanent deletion') -cne 'EMPTY') { return }
+        if ($isAdmin) { Write-Warning (Get-UiText 'Use a non-elevated session for current-user Recycle Bin cleanup.'); return }
+        if (-not (Get-Command Clear-RecycleBin -ErrorAction SilentlyContinue)) { Write-Warning (Get-UiText 'Recycle Bin cmdlet unavailable. Use Windows Storage settings.'); return }
+        Write-Warning (Get-UiText 'This permanently removes the current user Recycle Bin contents on all drives. Files cannot be restored from the bin afterward.')
+        Write-Host (Get-UiText 'Inspect the Recycle Bin yourself before continuing.')
+        if ((Read-UiChoice 'Type EMPTY to explicitly authorize permanent deletion') -cne 'EMPTY') { return }
         try {
             Clear-RecycleBin -Confirm:$false -ErrorAction Stop
             Add-Report 'Recycle Bin' 'Command completed (current user)'
-            Write-Host 'Recycle Bin clear command completed.' -ForegroundColor Green
-        } catch { Write-Warning 'Recycle Bin clear did not complete; check the bin manually.'; Add-Report 'Recycle Bin' 'Incomplete or unavailable' }
+            Write-Host (Get-UiText 'Recycle Bin clear command completed.') -ForegroundColor Green
+        } catch { Write-Warning (Get-UiText 'Recycle Bin clear did not complete; check the bin manually.'); Add-Report 'Recycle Bin' 'Incomplete or unavailable' }
     }
 
     function Clear-NuGetHttpCache {
-        if ($isAdmin) { Write-Warning 'Use non-elevated PowerShell for developer cache cleanup.'; return }
+        if ($isAdmin) { Write-Warning (Get-UiText 'Use non-elevated PowerShell for developer cache cleanup.'); return }
         $cmd = Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if (-not $cmd) { Write-Warning '.NET CLI not found. No cleanup performed.'; return }
+        if (-not $cmd) { Write-Warning (Get-UiText '.NET CLI not found. No cleanup performed.'); return }
         if (-not (Test-AppsClosed @('devenv','MSBuild','dotnet','nuget'))) { return }
         if (-not (Confirm-Action 'Clear only the NuGet HTTP download cache? Later restores may need network access. Installed packages and global-packages are not targeted.')) { return }
         try {
             Invoke-NativeCommand $cmd.Source @('nuget','locals','http-cache','--clear')
             Add-Report 'NuGet HTTP cache' 'Command completed'
-        } catch { Write-Warning 'NuGet HTTP cache command failed; an installed SDK is required.'; Add-Report 'NuGet HTTP cache' 'Failed' }
+        } catch { Write-Warning (Get-UiText 'NuGet HTTP cache command failed; an installed SDK is required.'); Add-Report 'NuGet HTTP cache' 'Failed' }
     }
 
     function Show-SystemOverview([switch]$NoPause) {
-        Write-Host 'Read-only diagnostic snapshot (no serial numbers or product keys).' -ForegroundColor Cyan
+        Write-Host (Get-UiText 'Read-only diagnostic snapshot (no serial numbers or product keys).') -ForegroundColor Cyan
         Write-Host ('Windows: {0} | build {1}' -f $winName,$build)
         Write-Host ('PowerShell: {0} | 64-bit process: {1}' -f $PSVersionTable.PSVersion,[Environment]::Is64BitProcess)
         Write-Host ('Office: {0}' -f $officeLabel)
         try {
             $ram = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
             Write-Host ('RAM: {0:N1} GiB total, {1:N1} GiB free' -f ($ram.TotalVisibleMemorySize / 1MB),($ram.FreePhysicalMemory / 1MB))
-        } catch { Write-Warning 'Memory information unavailable.' }
+        } catch { Write-Warning (Get-UiText 'Memory information unavailable.') }
         try {
             Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' -ErrorAction Stop | ForEach-Object {
                 Write-Host ('Drive {0} : {1:N1} GiB free / {2:N1} GiB' -f $_.DeviceID,($_.FreeSpace / 1GB),($_.Size / 1GB))
             }
-        } catch { Write-Warning 'Disk information unavailable.' }
+        } catch { Write-Warning (Get-UiText 'Disk information unavailable.') }
         foreach ($name in @('Spooler','wuauserv','BITS')) {
             $svc = Get-Service -Name $name -ErrorAction SilentlyContinue
             if ($svc) { Write-Host ('Service {0}: {1}' -f $name,$svc.Status) }
@@ -538,8 +550,8 @@ namespace Cellnet {
     }
 
     function Export-SessionReport {
-        if ($isAdmin) { Write-Warning 'Export reports from a non-elevated session.'; return }
-        if (-not $report.Count) { Write-Host 'No recorded actions yet.'; return }
+        if ($isAdmin) { Write-Warning (Get-UiText 'Export reports from a non-elevated session.'); return }
+        if (-not $report.Count) { Write-Host (Get-UiText 'No recorded actions yet.'); return }
         if (-not (Confirm-Action 'Save a local text report containing action names, times and aggregate results? No personal file paths or usernames are included.')) { return }
         if (-not $local -or -not (Test-PlainPath $local)) { throw 'Local application data path unavailable or unsafe.' }
         $parent = Join-Path $local 'CELLNET-HistoryCleaner-Reports'
@@ -563,7 +575,7 @@ namespace Cellnet {
  [2] Export local text report
  [0] Back"
             switch (Read-UiChoice 'Report') {
-                '1' { if ($report.Count) { $report | ForEach-Object { Write-Host $_ } } else { Write-Host 'No recorded actions yet.' } }
+                '1' { if ($report.Count) { $report | ForEach-Object { Write-Host $_ } } else { Write-Host (Get-UiText 'No recorded actions yet.') } }
                 '2' { Export-SessionReport }
                 '0' { return }
                 default { Write-Host (Get-UiText 'Invalid option.') }
@@ -580,7 +592,7 @@ namespace Cellnet {
  [0] Back"
             switch (Read-UiChoice 'Network') {
                 '1' { Invoke-Repair 'DNS flush' 'Flush the Windows DNS resolver cache?' { Clear-DnsClientCache -ErrorAction Stop } }
-                '2' { Invoke-Repair 'Winsock reset' 'Reset Winsock catalog? VPN/security network providers may require repair. Do not do this over a remote session. Restart manually afterward.' { Invoke-NativeCommand 'netsh.exe' @('winsock','reset'); Write-Host 'Restart Windows when ready.' } -Admin }
+                '2' { Invoke-Repair 'Winsock reset' 'Reset Winsock catalog? VPN/security network providers may require repair. Do not do this over a remote session. Restart manually afterward.' { Invoke-NativeCommand 'netsh.exe' @('winsock','reset'); Write-Host (Get-UiText 'Restart Windows when ready.') } -Admin }
                 '3' { Show-Guide 'Network troubleshooter' @('Open Settings > Network & Internet and run the network troubleshooter where available.','Avoid Network reset unless specifically needed; it can remove adapter and VPN configuration.') 'ms-settings:network-status' }
                 '0' { return }
                 default { Write-Host (Get-UiText 'Invalid option.') }
@@ -612,8 +624,8 @@ namespace Cellnet {
                 '6' { Invoke-PrivacyAction 'RDP history' 'Clear classic Remote Desktop recent address list?' { Clear-RdpList } }
                 '7' { Open-ActivitySettings }
                 '8' { Open-ExplorerOptions }
-                '9' { Write-Host 'Use Clear clipboard data and Win+V to review pinned items.'; Start-Process 'ms-settings:clipboard' }
-                's' { Write-Host 'Find Search history on this device and select Clear device search history.'; Start-Process 'ms-settings:search-permissions' }
+                '9' { Write-Host (Get-UiText 'Use Clear clipboard data and Win+V to review pinned items.'); Start-Process 'ms-settings:clipboard' }
+                's' { Write-Host (Get-UiText 'Find Search history on this device and select Clear device search history.'); Start-Process 'ms-settings:search-permissions' }
                 'f' {
                     if (Confirm-Action 'Clear Office and Windows recent lists AND pins?') {
                         if (Test-OfficeClosed) {
@@ -621,7 +633,7 @@ namespace Cellnet {
                             Show-Result ($a -and $b -and $c)
                             Add-Report 'Full history' $(if ($a -and $b -and $c) {'Automatic steps completed'} else {'Incomplete'})
                             Open-ExplorerOptions
-                            [void](Read-Host 'Complete Explorer settings, then press Enter')
+                            [void](Read-UiChoice 'Complete Explorer settings, then press Enter')
                             Open-ActivitySettings
                         }
                     }
@@ -640,6 +652,7 @@ namespace Cellnet {
  [3] Firefox cache
  [4] All supported browser caches
  [5] Browsing/download history (guided native UI)
+ [6] Brave cache
  [0] Back"
             switch (Read-UiChoice 'Browser') {
                 '1' { Invoke-CacheCleanup 'Chrome cache' }
@@ -647,6 +660,7 @@ namespace Cellnet {
                 '3' { Invoke-CacheCleanup 'Firefox cache' }
                 '4' { Invoke-CacheCleanup 'Browsers' }
                 '5' { Open-BrowserHistoryGuide }
+                '6' { Invoke-CacheCleanup 'Brave cache' }
                 '0' { return }
                 default { Write-Host (Get-UiText 'Invalid option.') }
             }
@@ -671,7 +685,7 @@ namespace Cellnet {
                 '1' { Invoke-CacheCleanup -ScanOnly }
                 '2' { Invoke-CacheCleanup 'User temp*' }
                 '3' { Invoke-CacheCleanup 'DirectX shader cache' }
-                '4' { Write-Host 'Review categories carefully; do not select Downloads unless explicitly authorized.'; Start-Process 'ms-settings:storagesense' }
+                '4' { Write-Host (Get-UiText 'Review categories carefully; do not select Downloads unless explicitly authorized.'); Start-Process 'ms-settings:storagesense' }
                 '5' { Invoke-Repair 'Delivery Optimization cache' 'Remove unpinned Delivery Optimization cached files?' { if (-not (Get-Command Delete-DeliveryOptimizationCache -ErrorAction SilentlyContinue)) { throw 'Cmdlet unavailable.' }; Delete-DeliveryOptimizationCache -Force -ErrorAction Stop } -Admin }
                 '6' { Invoke-Repair 'Component store' 'Run supported DISM StartComponentCleanup? Avoid during updates; may take time.' { Invoke-NativeCommand 'dism.exe' @('/Online','/Cleanup-Image','/StartComponentCleanup') } -Admin }
                 '7' { Invoke-CacheCleanup 'GPU' }
@@ -724,13 +738,13 @@ namespace Cellnet {
         Write-Host '======================================================' -ForegroundColor Cyan
         Write-Host "              CELLNET HISTORY CLEANER v$scriptVersion" -ForegroundColor Cyan
         Write-Host '======================================================' -ForegroundColor Cyan
-        Write-Host " OS:     $winName | Build $build"
-        Write-Host " Office: $officeLabel"
-        Write-Host " User:   $env:USERDOMAIN\$env:USERNAME | Admin: $isAdmin"
-        Write-Host " UI:     $uiLanguage (menus and confirmations; detailed output in English)"
+        Write-Host (' ' + ((Get-UiText 'OS: {0} | Build {1}') -f $winName,$build))
+        Write-Host (' ' + ((Get-UiText 'Office: {0}') -f $officeLabel))
+        Write-Host (' ' + ((Get-UiText 'User: {0} | Admin: {1}') -f "$env:USERDOMAIN\$env:USERNAME",$isAdmin))
+        Write-Host (' ' + ((Get-UiText 'UI: {0}') -f $uiLanguage))
         try {
             $drive = Get-PSDrive -Name ($env:SystemDrive.TrimEnd(':')) -ErrorAction Stop
-            Write-Host (' Disk:   {0:N1} GiB free' -f ($drive.Free / 1GB))
+            Write-Host (' ' + ((Get-UiText 'Disk: {0:N1} GiB free') -f ($drive.Free / 1GB)))
         } catch { }
         Show-MenuText "
  [1] Privacy and history
