@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 CI passed after workflow repair (run 49347141740). v1.3.0 development code committed; its own CI and disposable Windows profile acceptance remain pending. Checked items denote implementation unless explicitly stated otherwise.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 CI passed after workflow repair (run 49347141740). v1.3.0 code CI passed all three jobs (run 49347278856). Additional mocked Recycle Bin authorization tests committed; their workflow and disposable Windows profile acceptance remain pending. Checked items denote implementation unless explicitly stated otherwise.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -47,7 +47,9 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [ ] English/Hungarian UI, improved Store/portable application detection, noninteractive mode with explicit confirmation flags
 - [x] Automated syntax, isolated fixture and deployment smoke test definitions; GPU age limit, refused confirmation and elevation guard cases
 - [x] Fix CI workflow validation: operator reported unrecognized matrix.shell in shell field. Replace matrix expression with two explicit jobs using powershell and pwsh. Run 49347141740 passed all three jobs (Windows PowerShell, PowerShell 7, Docker smoke).
-- [ ] Confirm v1.3.0 CI passes; manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
+- [x] v1.3.0 source CI passes (run 49347278856: PowerShell 5.1, PowerShell 7 and Docker)
+- [ ] Verify additional mocked Recycle Bin authorization tests (run 49347434250)
+- [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
 ## Guardrails
