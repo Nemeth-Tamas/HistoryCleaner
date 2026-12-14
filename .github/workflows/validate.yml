@@ -27,6 +27,9 @@ jobs:
       - name: Test isolated cleanup fixture
         shell: powershell
         run: ./tests/cache-fixture.ps1
+      - name: Test synthetic diagnostics and HTML report
+        shell: powershell
+        run: ./tests/diagnostics-fixture.ps1
       - name: Smoke test local read-only invocation and remote-style menu
         shell: powershell
         run: |
@@ -53,6 +56,9 @@ jobs:
       - name: Test isolated cleanup fixture
         shell: pwsh
         run: ./tests/cache-fixture.ps1
+      - name: Test synthetic diagnostics and HTML report
+        shell: pwsh
+        run: ./tests/diagnostics-fixture.ps1
       - name: Smoke test local read-only invocation and remote-style menu
         shell: pwsh
         run: |
