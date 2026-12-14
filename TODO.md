@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.5.0 code CI passed all three jobs in run 49352308765, including the expanded Hungarian confirmation and Brave fixture tests. Hungarian is the default. Live Windows acceptance remains pending.
+Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating deployment. v1.6.0 code and new fixtures committed. Verify its CI and live Windows acceptance separately.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -23,15 +23,18 @@ Status: v1.5.0 code CI passed all three jobs in run 49352308765, including the e
 - [x] DirectX shader cache and supported Delivery Optimization cleanup
 - [x] Optional age-limited standard NVIDIA and AMD shader cache paths; guided Disk Cleanup for thumbnails and system temp
 - [x] Optional NuGet HTTP download cache via supported .NET CLI; no global package removal
-- [ ] Intel/other GPU and other package-manager caches via scoped/supported methods; validate actual driver layouts
+- [x] Optional Intel LocalAppData/Intel/ShaderCache cleanup with seven-day age limit; exclude from standard cleanup
+- [x] Guided pip cache info/purge and npm cache verify; explicit ownership/location review
+- [ ] Validate actual GPU driver layouts; consider additional cache tools only with documented scope
 - [x] Guided Storage settings for Recycle Bin, Windows.old and system temp
 - [x] Current-user Recycle Bin direct cleanup with separate typed EMPTY authorization (never in standard cleanup)
 - [ ] Consider additional direct actions only after acceptance testing
 - [x] Supported component store cleanup (no ResetBase); warn to avoid ongoing servicing
-- [x] Report logical bytes removed, not falsely equating them with free-space change
+- [x] Report logical bytes removed, not falsely equating them with free-space change; display grand total in scan preview
 
 ## v1.4 — repair
 - [x] DNS flush, print spooler queue reset (all pending jobs lost), Store cache reset
+- [x] Dedicated printer menu with read-only printer status and queue counts; no job titles or owners displayed
 - [x] DISM RestoreHealth and SFC
 - [x] Winsock reset (admin, separate confirmation); guided Office Quick Repair, Teams and OneDrive reset
 - [ ] Consider direct app repair actions only after acceptance testing and explicit scope checks
@@ -60,6 +63,7 @@ Status: v1.5.0 code CI passed all three jobs in run 49352308765, including the e
 - [x] Local CLI / remote-style menu invocation smoke tests passed (run 49350610983)
 - [x] v1.5 CI passed (run 49352308765): default-language, real confirmation function with mocked input, Brave cache fixture, both PowerShell editions and Docker
 - [x] Manual acceptance matrix and release gate documented in docs/acceptance.md
+- [ ] Verify v1.6 CI including Intel cache exclusion/age limit and printer diagnostics privacy mocks
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
