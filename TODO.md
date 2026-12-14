@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 CI passed after workflow repair (run 49347141740). v1.3.0 code CI passed all three jobs (run 49347278856). Additional mocked Recycle Bin authorization tests committed; their workflow and disposable Windows profile acceptance remain pending. Checked items denote implementation unless explicitly stated otherwise.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.3.0 and its additional mocked Recycle Bin authorization tests passed CI. v1.4.0 localization and scoped 7-Zip mock tests passed run 49350484281. Read-only CLI and launcher smoke tests added afterward; their run 49350610983 and live Windows acceptance remain pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -9,7 +9,8 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] Run dialog, Paint MRU and RDP recent connection lists (preserve saved credentials)
 - [x] Windows Search and clipboard history through supported Settings/UI
 - [x] Guided native UI steps for Acrobat, LibreOffice, VLC, Notepad and WinRAR
-- [ ] 7-Zip and version-specific direct app history operations where reliable; never delete unsaved sessions or configuration wholesale.
+- [x] 7-Zip File Manager folder/copy history: remove only FolderHistory and CopyHistory values when app is closed; mock test preserves favorites and panel paths
+- [ ] Other version-specific direct app history operations where reliable; never delete unsaved sessions or configuration wholesale.
 
 ## v1.2 — browsers
 - [x] Chrome, Edge and Firefox standard-profile cache-only cleanup
@@ -44,11 +45,16 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] Session-only action summary, no personal filenames in report
 - [x] Explicit local text report export (non-elevated, unique file; no personal filenames)
 - [x] Read-only installed application hints from uninstall registry, .NET CLI presence and system diagnostic overview
-- [ ] English/Hungarian UI, improved Store/portable application detection, noninteractive mode with explicit confirmation flags
+- [x] English/Hungarian menu labels and confirmation text, automatic UI culture selection, in-session language switch and local language override; ASCII JSON escapes for Windows PowerShell 5.1
+- [ ] Translate remaining detailed operation output, guided instructions and reports
+- [x] Read-only noninteractive local modes: Scan, Inventory, Overview; no CLI deletion or repair
+- [ ] Improved Store/portable application detection; evaluate explicitly authorized noninteractive mutation separately
 - [x] Automated syntax, isolated fixture and deployment smoke test definitions; GPU age limit, refused confirmation and elevation guard cases
 - [x] Fix CI workflow validation: operator reported unrecognized matrix.shell in shell field. Replace matrix expression with two explicit jobs using powershell and pwsh. Run 49347141740 passed all three jobs (Windows PowerShell, PowerShell 7, Docker smoke).
 - [x] v1.3.0 source CI passes (run 49347278856: PowerShell 5.1, PowerShell 7 and Docker)
-- [ ] Verify additional mocked Recycle Bin authorization tests (run 49347434250)
+- [x] Additional mocked Recycle Bin authorization tests passed (run 49347434250)
+- [x] Hungarian dictionary and 7-Zip scoped registry mocks passed (run 49350484281)
+- [ ] Verify new local CLI / remote-style menu invocation smoke tests (run 49350610983)
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
