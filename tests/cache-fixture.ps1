@@ -4,7 +4,7 @@ $tokens = $null; $errors = $null
 $path = Join-Path (Split-Path -Parent $PSScriptRoot) 'HistoryCleaner.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ($errors | Out-String) }
-foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup')) {
+foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup','Clear-UserRecycleBin')) {
     $def = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name },$true)
     if (-not $def) { throw "Missing function $name" }
     . ([scriptblock]::Create($def.Extent.Text))
@@ -83,3 +83,27 @@ try {
     if (Test-Path -LiteralPath $link) { & cmd.exe /d /c rmdir $link; if ($LASTEXITCODE -ne 0) { throw 'Fixture junction cleanup failed' } }
     if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
 }
+
+# Recycle Bin checks are mocked; never invoke the real cmdlet.
+$script:binCalls = 0
+$script:typedResponse = 'no'
+function Clear-RecycleBin {
+    [CmdletBinding(SupportsShouldProcess=$true)]
+    param()
+    $script:binCalls++
+}
+function Read-Host { param([string]$Prompt) return $script:typedResponse }
+$isAdmin = $false
+Clear-UserRecycleBin
+Assert-True ($script:binCalls -eq 0) 'Recycle Bin cleared without typed authorization'
+$script:typedResponse = 'empty'
+Clear-UserRecycleBin
+Assert-True ($script:binCalls -eq 0) 'Recycle Bin accepted lowercase authorization'
+$script:typedResponse = 'EMPTY'
+$isAdmin = $true
+Clear-UserRecycleBin
+Assert-True ($script:binCalls -eq 0) 'Recycle Bin cleared in elevated session'
+$isAdmin = $false
+Clear-UserRecycleBin
+Assert-True ($script:binCalls -eq 1) 'Recycle Bin mock did not receive authorized call'
+Write-Host 'PASS: Recycle Bin confirmation and elevation guard (mock only)'
