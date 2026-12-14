@@ -27,6 +27,9 @@ jobs:
             exit 1
           }
           Write-Host 'PowerShell syntax OK'
+      - name: Test isolated cleanup fixture
+        shell: ${{ matrix.shell }}
+        run: ./tests/cache-fixture.ps1
   docker-smoke:
     runs-on: ubuntu-latest
     steps:
