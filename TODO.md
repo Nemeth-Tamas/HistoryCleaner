@@ -1,6 +1,6 @@
 # CELLNET Service Toolkit roadmap (HistoryCleaner repository)
 
-Status: v1.7 CI passed (run 49358608020). v1.8 features and v2.0.0-rc.1 branding committed. Verify expanded candidate CI. Live Windows acceptance is required before stable v2.
+Status: v1.7 CI passed (run 49358608020). v1.8 features and v2.0.0-rc.1 branding committed. Expanded v2 candidate source and fixture CI passed all three jobs (run 49360738750). Live Windows acceptance is required before stable v2.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -86,7 +86,7 @@ Status: v1.7 CI passed (run 49358608020). v1.8 features and v2.0.0-rc.1 branding
 - [x] In-memory before/after measurements with separately confirmed HTML inclusion
 - [x] Guided file-system checks and system restore point creation
 - [x] Rebrand as CELLNET Service Toolkit, preserve original repository, launcher and Docker compatibility
-- [ ] Verify candidate CI and all expanded mock fixtures
+- [x] Candidate CI and expanded mock fixtures passed (run 49360738750)
 - [ ] Complete physical-machine and disposable-profile acceptance checklist; record issues and limitations
 - [ ] Review and tag stable v2.0.0 after acceptance; no automatic deployment
 
