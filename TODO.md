@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 development code committed; CI and disposable Windows profile acceptance still pending. Checked items denote implementation, not live verification.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 development code committed; Earlier CI runs reported failure without exposed job details; latest validation and disposable Windows profile acceptance remain pending. Checked items denote implementation, not live verification.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -43,6 +43,7 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] Explicit local text report export (non-elevated, unique file; no personal filenames)
 - [ ] English/Hungarian UI, installed application detection, noninteractive mode with explicit confirmation flags
 - [x] Automated syntax, isolated fixture and deployment smoke test definitions; GPU age limit, refused confirmation and elevation guard cases
+- [ ] Investigate CI failures: runs 49345787597 and 49346648340 reported failure, but connector returned no jobs. Inspect Actions annotations/billing/workflow configuration; do not assume syntax errors or a passing build.
 - [ ] Confirm CI passes; manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
