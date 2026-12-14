@@ -53,9 +53,17 @@ try {
     Set-Content -LiteralPath $gpuOld -Value 'old'
     Set-Content -LiteralPath $gpuNew -Value 'new'
     (Get-Item -LiteralPath $gpuOld).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
+    $brave = Join-Path $local 'BraveSoftware\Brave-Browser\User Data\Profile 2'
+    $braveCache = Join-Path $brave 'Cache'
+    New-Item -ItemType Directory -Path $braveCache -Force | Out-Null
+    $braveFile = Join-Path $braveCache 'data_0'
+    $braveHistory = Join-Path $brave 'History'
+    Set-Content -LiteralPath $braveFile -Value 'cache'
+    Set-Content -LiteralPath $braveHistory -Value 'keep history'
     Invoke-CacheCleanup -ScanOnly
     Assert-True (Test-Path -LiteralPath $old) 'Scan deleted a temp file'
     Assert-True (Test-Path -LiteralPath $cacheFile) 'Scan deleted a cache file'
+    Assert-True (Test-Path -LiteralPath $braveFile) 'Scan deleted Brave cache'
     $allowCleanup = $false
     Invoke-CacheCleanup 'Browsers'
     Assert-True (Test-Path -LiteralPath $cacheFile) 'Declined cleanup deleted cache'
@@ -66,6 +74,8 @@ try {
     $isAdmin = $false
     Invoke-CacheCleanup 'Browsers'
     Assert-True (-not (Test-Path -LiteralPath $cacheFile)) 'Browser cache not removed'
+    Assert-True (-not (Test-Path -LiteralPath $braveFile)) 'Brave profile cache not removed'
+    Assert-True (Test-Path -LiteralPath $braveHistory) 'Brave history touched'
     Assert-True (Test-Path -LiteralPath $old) 'Browser cleanup removed temp file'
     Assert-True (Test-Path -LiteralPath $history) 'Browser history touched'
     Assert-True (Test-Path -LiteralPath $cookies) 'Browser cookies touched'
@@ -121,6 +131,21 @@ Assert-True ((Get-UiText 'unknown string') -eq 'unknown string') 'English fallba
 $uiLanguage = 'en'
 Assert-True ((Get-UiText 'Privacy and history') -eq 'Privacy and history') 'English toggle failed'
 Write-Host 'PASS: language dictionary, Unicode, English fallback and typed authorization wording'
+$languageParam = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'Language' }
+Assert-True ($languageParam.DefaultValue.Value -eq 'hu') 'Default language must be Hungarian'
+$def = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Confirm-Action' },$true)
+. ([scriptblock]::Create($def.Extent.Text))
+$uiLanguage = 'hu'
+$script:typedResponse = 'i'
+Assert-True (Confirm-Action 'Remove local Office recent lists and pins?') 'Hungarian confirmation rejected'
+$script:typedResponse = 'n'
+Assert-True (-not (Confirm-Action 'Remove local Office recent lists and pins?')) 'Negative confirmation accepted'
+$uiLanguage = 'en'
+$script:typedResponse = 'i'
+Assert-True (-not (Confirm-Action 'Remove local Office recent lists and pins?')) 'English accepted Hungarian confirmation'
+$script:typedResponse = 'y'
+Assert-True (Confirm-Action 'Remove local Office recent lists and pins?') 'English confirmation rejected'
+Write-Host 'PASS: Hungarian default and real confirmation function with mocked input'
 
 # 7-Zip registry operations mocked; no real registry reads or writes.
 $script:removedValues = New-Object 'System.Collections.Generic.List[string]'
