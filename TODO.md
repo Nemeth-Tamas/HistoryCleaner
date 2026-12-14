@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.3.0 and its additional mocked Recycle Bin authorization tests passed CI. v1.4.0 localization and scoped 7-Zip mock tests passed run 49350484281. Read-only CLI and launcher smoke tests added afterward; their run 49350610983 and live Windows acceptance remain pending.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.3.0 and its additional mocked Recycle Bin authorization tests passed CI. v1.4.0 localization and scoped 7-Zip mock tests passed run 49350484281. Read-only CLI and launcher smoke tests passed all three jobs in run 49350610983. Live Windows acceptance remains pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -54,7 +54,7 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] v1.3.0 source CI passes (run 49347278856: PowerShell 5.1, PowerShell 7 and Docker)
 - [x] Additional mocked Recycle Bin authorization tests passed (run 49347434250)
 - [x] Hungarian dictionary and 7-Zip scoped registry mocks passed (run 49350484281)
-- [ ] Verify new local CLI / remote-style menu invocation smoke tests (run 49350610983)
+- [x] Local CLI / remote-style menu invocation smoke tests passed (run 49350610983)
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
