@@ -1,11 +1,11 @@
-# CELLNET History Cleaner v1.2.0
+# CELLNET History Cleaner v1.3.0
 # Windows PowerShell 5.1 / PowerShell 7 on Windows 10 and 11.
 # Targeted current-user history, cache and maintenance utility.
 # Review before executing. No automatic elevation, telemetry, or downloads.
 & {
     $ErrorActionPreference = 'Stop'
     if ($env:OS -ne 'Windows_NT') { Write-Warning 'Windows only.'; return }
-    $scriptVersion = '1.2.0'
+    $scriptVersion = '1.3.0'
     $officeRoot = 'HKCU:\Software\Microsoft\Office'
     $officeApps = @('Word','Excel','PowerPoint','Access','Publisher','OneNote','Visio','Project')
     $officeProcesses = @('WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE','VISIO','WINPROJ','OUTLOOK','olk')
@@ -318,6 +318,7 @@ namespace Cellnet {
     }
 
     function Invoke-Repair([string]$Label, [string]$Prompt, [scriptblock]$Action, [switch]$Admin) {
+        if ($Admin -and [Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { Write-Warning 'Use 64-bit PowerShell for system maintenance.'; return }
         if ($Admin -and -not $isAdmin) { Write-Warning 'Requires administrator privileges. Reopen PowerShell elevated under the same authorized user.'; return }
         if (-not (Confirm-Action $Prompt)) { return }
         try { & $Action; Write-Host 'Command completed; check application behavior.' -ForegroundColor Green; Add-Report $Label 'Command completed' }
@@ -367,6 +368,93 @@ namespace Cellnet {
         [void](Read-Host 'Press Enter to return')
     }
 
+    function Get-AppInventory {
+        # Read-only, no Win32_Product (which can trigger MSI repair).
+        $names = @()
+        foreach ($root in @('HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                            'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall',
+                            'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall')) {
+            if (Test-Path -LiteralPath $root) {
+                foreach ($entry in @(Get-ChildItem -LiteralPath $root -ErrorAction SilentlyContinue)) {
+                    $props = Get-ItemProperty -LiteralPath $entry.PSPath -ErrorAction SilentlyContinue
+                    if ($props.DisplayName) { $names += [string]$props.DisplayName }
+                }
+            }
+        }
+        foreach ($app in @(
+            @{ Name='Google Chrome'; Pattern='Google Chrome' },
+            @{ Name='Microsoft Edge'; Pattern='Microsoft Edge' },
+            @{ Name='Mozilla Firefox'; Pattern='Mozilla Firefox' },
+            @{ Name='LibreOffice'; Pattern='LibreOffice' },
+            @{ Name='VLC'; Pattern='VLC media player' },
+            @{ Name='Adobe Acrobat/Reader'; Pattern='Adobe Acrobat|Adobe Reader' },
+            @{ Name='WinRAR'; Pattern='WinRAR' },
+            @{ Name='7-Zip'; Pattern='7-Zip' },
+            @{ Name='Microsoft OneDrive'; Pattern='Microsoft OneDrive' },
+            @{ Name='Microsoft Teams (desktop)'; Pattern='Microsoft Teams' }
+        )) {
+            $found = @($names | Where-Object { $_ -match $app.Pattern }).Count -gt 0
+            [pscustomobject]@{ Name=$app.Name; Detected=$found }
+        }
+    }
+
+    function Show-AppInventory {
+        Write-Host 'Installed application hints (registry registrations only; portable/Store apps may not appear).'
+        foreach ($app in @(Get-AppInventory)) {
+            $status = if ($app.Detected) { 'Detected' } else { 'Not detected' }
+            Write-Host ('  {0,-28} {1}' -f $app.Name,$status)
+        }
+        if (Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue) { Write-Host '  .NET CLI available on PATH (SDK availability not verified)' }
+        Write-Host 'No installation, repair or inventory upload was performed.'
+        [void](Read-Host 'Press Enter to return')
+    }
+
+    function Clear-UserRecycleBin {
+        if ($isAdmin) { Write-Warning 'Use a non-elevated session for current-user Recycle Bin cleanup.'; return }
+        if (-not (Get-Command Clear-RecycleBin -ErrorAction SilentlyContinue)) { Write-Warning 'Recycle Bin cmdlet unavailable. Use Windows Storage settings.'; return }
+        Write-Warning 'This permanently removes the current user Recycle Bin contents on all drives. Files cannot be restored from the bin afterward.'
+        Write-Host 'Inspect the Recycle Bin yourself before continuing.'
+        if ((Read-Host 'Type EMPTY to explicitly authorize permanent deletion') -cne 'EMPTY') { return }
+        try {
+            Clear-RecycleBin -Confirm:$false -ErrorAction Stop
+            Add-Report 'Recycle Bin' 'Command completed (current user)'
+            Write-Host 'Recycle Bin clear command completed.' -ForegroundColor Green
+        } catch { Write-Warning 'Recycle Bin clear did not complete; check the bin manually.'; Add-Report 'Recycle Bin' 'Incomplete or unavailable' }
+    }
+
+    function Clear-NuGetHttpCache {
+        if ($isAdmin) { Write-Warning 'Use non-elevated PowerShell for developer cache cleanup.'; return }
+        $cmd = Get-Command dotnet.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $cmd) { Write-Warning '.NET CLI not found. No cleanup performed.'; return }
+        if (-not (Test-AppsClosed @('devenv','MSBuild','dotnet','nuget'))) { return }
+        if (-not (Confirm-Action 'Clear only the NuGet HTTP download cache? Later restores may need network access. Installed packages and global-packages are not targeted.')) { return }
+        try {
+            Invoke-NativeCommand $cmd.Source @('nuget','locals','http-cache','--clear')
+            Add-Report 'NuGet HTTP cache' 'Command completed'
+        } catch { Write-Warning 'NuGet HTTP cache command failed; an installed SDK is required.'; Add-Report 'NuGet HTTP cache' 'Failed' }
+    }
+
+    function Show-SystemOverview {
+        Write-Host 'Read-only diagnostic snapshot (no serial numbers or product keys).' -ForegroundColor Cyan
+        Write-Host ('Windows: {0} | build {1}' -f $winName,$build)
+        Write-Host ('PowerShell: {0} | 64-bit process: {1}' -f $PSVersionTable.PSVersion,[Environment]::Is64BitProcess)
+        Write-Host ('Office: {0}' -f $officeLabel)
+        try {
+            $ram = Get-CimInstance -ClassName Win32_OperatingSystem -ErrorAction Stop
+            Write-Host ('RAM: {0:N1} GiB total, {1:N1} GiB free' -f ($ram.TotalVisibleMemorySize / 1MB),($ram.FreePhysicalMemory / 1MB))
+        } catch { Write-Warning 'Memory information unavailable.' }
+        try {
+            Get-CimInstance -ClassName Win32_LogicalDisk -Filter 'DriveType = 3' -ErrorAction Stop | ForEach-Object {
+                Write-Host ('Drive {0} : {1:N1} GiB free / {2:N1} GiB' -f $_.DeviceID,($_.FreeSpace / 1GB),($_.Size / 1GB))
+            }
+        } catch { Write-Warning 'Disk information unavailable.' }
+        foreach ($name in @('Spooler','wuauserv','BITS')) {
+            $svc = Get-Service -Name $name -ErrorAction SilentlyContinue
+            if ($svc) { Write-Host ('Service {0}: {1}' -f $name,$svc.Status) }
+        }
+        [void](Read-Host 'Press Enter to return')
+    }
+
     function Show-ApplicationMenu {
         while ($true) {
             Write-Host "
@@ -378,6 +466,7 @@ namespace Cellnet {
  [6] Microsoft Teams reset (guided; local app data may be lost)
  [7] OneDrive sync reset (guided)
  [8] Microsoft Office Quick Repair (guided)
+ [9] Installed application detection
  [0] Back"
             switch (Read-Host 'Applications') {
                 '1' { Show-Guide 'LibreOffice recent documents' @('Open LibreOffice Start Center with no document open.','Open the Recent Documents dropdown and select Clear Recent Documents.','Do not remove documents from disk.') }
@@ -387,6 +476,7 @@ namespace Cellnet {
                 '5' { Show-Guide 'Notepad session' @('Save every open tab that contains needed content before closing it.','On supported Windows 11 Notepad versions, open Settings and choose the option to start a new session.','Do not delete the TabState or session storage; it can contain unsaved text.') }
                 '6' { Show-Guide 'Microsoft Teams reset' @('Save work, fully quit Teams and check that any important local data is backed up.','For new Teams: Installed apps > Microsoft Teams > Advanced options > Reset.','Reset removes local app data/preferences and may require signing in again.','Use only for client problems, not missing server-side chats/messages.') 'ms-settings:appsfeatures' }
                 '7' { Show-Guide 'OneDrive sync reset' @('Check sync status first; safeguard unsynced changes and pause other file operations.','Use the official OneDrive /reset procedure in the current user session.','A reset causes a full sync and you may need to select folders again.','Open the following official instructions in a browser:','https://support.microsoft.com/en-us/onedrive/reset-onedrive') }
+                '9' { Show-AppInventory }
                 '8' { Show-Guide 'Office Quick Repair' @('Save and close all Office applications.','Installed apps > Microsoft 365 / Microsoft Office > Modify > Quick Repair.','For MSI installations use Programs and Features > Change > Repair.','This repairs the installed suite; do not select uninstall.') 'ms-settings:appsfeatures' }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
@@ -521,6 +611,8 @@ namespace Cellnet {
  [6] DISM component store cleanup (admin, no ResetBase)
  [7] NVIDIA/AMD shader caches older than 7 days (preview)
  [8] Windows Disk Cleanup (guided thumbnail/system temp)
+ [9] Empty current-user Recycle Bin (permanent, separate authorization)
+ [N] NuGet HTTP download cache only
  [0] Back"
             switch (Read-Host 'Disk') {
                 '1' { Invoke-CacheCleanup -ScanOnly }
@@ -530,6 +622,8 @@ namespace Cellnet {
                 '5' { Invoke-Repair 'Delivery Optimization cache' 'Remove unpinned Delivery Optimization cached files?' { if (-not (Get-Command Delete-DeliveryOptimizationCache -ErrorAction SilentlyContinue)) { throw 'Cmdlet unavailable.' }; Delete-DeliveryOptimizationCache -Force -ErrorAction Stop } -Admin }
                 '6' { Invoke-Repair 'Component store' 'Run supported DISM StartComponentCleanup? Avoid during updates; may take time.' { Invoke-NativeCommand 'dism.exe' @('/Online','/Cleanup-Image','/StartComponentCleanup') } -Admin }
                 '7' { Invoke-CacheCleanup 'GPU' }
+                '9' { Clear-UserRecycleBin }
+                'n' { Clear-NuGetHttpCache }
                 '8' { Show-Guide 'Windows Disk Cleanup' @('Choose the system drive, then select Thumbnails or Temporary files as intended.','Review every checkbox. Do not select Downloads, Recycle Bin or previous Windows installations without authorization.') 'cleanmgr.exe' }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
@@ -585,6 +679,7 @@ namespace Cellnet {
  [6] Standard cache/temp cleanup (preview first)
  [7] Application cleanup and repair
  [8] Network repair
+ [9] System overview (read-only diagnostics)
  [R] Session report / export
  [0] Exit"
         try {
@@ -597,6 +692,7 @@ namespace Cellnet {
                 '6' { Invoke-CacheCleanup 'Standard' }
                 '7' { Show-ApplicationMenu }
                 '8' { Show-NetworkMenu }
+                '9' { Show-SystemOverview }
                 'r' { Show-ReportMenu }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
