@@ -45,9 +45,10 @@
         $ok = $true
         try {
             if (-not (Test-Path -LiteralPath $Directory -PathType Container)) { return $true }
+            if (-not (Test-PlainPath $Directory)) { Write-Warning 'Unsafe recent-list path skipped.'; return $false }
             $files = @(Get-ChildItem -LiteralPath $Directory -File -Force -ErrorAction Stop | Where-Object { $Extensions -contains $_.Extension })
             foreach ($file in $files) {
-                try { Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop }
+                try { if (-not (Test-PlainPath $file.FullName)) { $ok = $false; continue }; Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop }
                 catch { $ok = $false; Write-Warning "Could not remove a list entry in $Directory : $($_.Exception.Message)" }
             }
             Write-Host "  Processed $($files.Count) list file(s) in $Directory"
@@ -154,7 +155,7 @@ namespace Cellnet {
 
 
     $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-    $local = $env:LOCALAPPDATA
+    $local = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
     $report = New-Object 'System.Collections.Generic.List[string]'
 
     function Add-Report([string]$Label, [string]$Result) {
@@ -235,7 +236,7 @@ namespace Cellnet {
     function Invoke-CacheCleanup([string]$Category = '*', [switch]$ScanOnly) {
         $targets = @(Get-CacheTargets | Where-Object { if ($Category -eq 'Browsers') { $_.Label -in @('Chrome cache','Edge cache','Firefox cache') } else { $_.Label -like $Category } })
         $plan = New-Object 'System.Collections.Generic.List[object]'
-        $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+        $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($target in $targets) {
             if (-not $ScanOnly -and $target.Apps.Count -and -not (Test-AppsClosed $target.Apps)) { continue }
             foreach ($file in @(Get-CleanupFiles $target.Root $target.Before $target.Pattern)) {
@@ -251,7 +252,7 @@ namespace Cellnet {
             Write-Host ('  {0,-35} {1,8:N1} MiB ({2} files)' -f $group.Name, ($bytes / 1MB), $group.Count)
         }
         if ($ScanOnly) { return }
-        if (-not (Confirm-Action 'Remove only the listed eligible cache/temp files? Close applications first.')) { return }
+        if (-not (Confirm-Action 'Remove the listed eligible cache/temp files? Save work and close applications first; old temp files can still be in use.')) { return }
         $deleted = 0; $skipped = 0; [long]$bytesRemoved = 0
         foreach ($group in @($plan | Group-Object Label)) {
             $apps = $group.Group[0].Apps
@@ -321,6 +322,7 @@ namespace Cellnet {
         try {
             Stop-Service Spooler -ErrorAction Stop
             $service.WaitForStatus('Stopped', [TimeSpan]::FromSeconds(15))
+            if (-not (Test-PlainPath $root)) { throw 'Spool path changed or became unsafe.' }
             foreach ($file in @(Get-ChildItem -LiteralPath $root -File -Force -ErrorAction Stop)) {
                 if ($file.Extension -in @('.spl','.shd') -and (Test-PlainPath $file.FullName)) {
                     Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop
