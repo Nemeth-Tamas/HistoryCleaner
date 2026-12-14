@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 development code committed; Earlier CI runs reported failure without exposed job details; latest validation and disposable Windows profile acceptance remain pending. Checked items denote implementation, not live verification.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 CI passed after workflow repair (run 49347141740). v1.3.0 development code committed; its own CI and disposable Windows profile acceptance remain pending. Checked items denote implementation unless explicitly stated otherwise.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -21,9 +21,11 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] Age-limited user temp; skip reparse points, inaccessible and locked files
 - [x] DirectX shader cache and supported Delivery Optimization cleanup
 - [x] Optional age-limited standard NVIDIA and AMD shader cache paths; guided Disk Cleanup for thumbnails and system temp
-- [ ] Intel/other GPU and package-manager caches via scoped/supported methods; validate actual driver layouts
+- [x] Optional NuGet HTTP download cache via supported .NET CLI; no global package removal
+- [ ] Intel/other GPU and other package-manager caches via scoped/supported methods; validate actual driver layouts
 - [x] Guided Storage settings for Recycle Bin, Windows.old and system temp
-- [ ] Consider separate direct actions with distinct confirmation (never in safe cleanup)
+- [x] Current-user Recycle Bin direct cleanup with separate typed EMPTY authorization (never in standard cleanup)
+- [ ] Consider additional direct actions only after acceptance testing
 - [x] Supported component store cleanup (no ResetBase); warn to avoid ongoing servicing
 - [x] Report logical bytes removed, not falsely equating them with free-space change
 
@@ -41,10 +43,11 @@ Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsof
 - [x] Standard safe cleanup (no history, credentials, pins, Recycle Bin or repair operations by default)
 - [x] Session-only action summary, no personal filenames in report
 - [x] Explicit local text report export (non-elevated, unique file; no personal filenames)
-- [ ] English/Hungarian UI, installed application detection, noninteractive mode with explicit confirmation flags
+- [x] Read-only installed application hints from uninstall registry, .NET CLI presence and system diagnostic overview
+- [ ] English/Hungarian UI, improved Store/portable application detection, noninteractive mode with explicit confirmation flags
 - [x] Automated syntax, isolated fixture and deployment smoke test definitions; GPU age limit, refused confirmation and elevation guard cases
-- [ ] Investigate CI failures: runs 49345787597 and 49346648340 reported failure, but connector returned no jobs. Inspect Actions annotations/billing/workflow configuration; do not assume syntax errors or a passing build.
-- [ ] Confirm CI passes; manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
+- [x] Fix CI workflow validation: operator reported unrecognized matrix.shell in shell field. Replace matrix expression with two explicit jobs using powershell and pwsh. Run 49347141740 passed all three jobs (Windows PowerShell, PowerShell 7, Docker smoke).
+- [ ] Confirm v1.3.0 CI passes; manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
 ## Guardrails
