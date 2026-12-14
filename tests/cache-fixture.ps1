@@ -4,7 +4,7 @@ $tokens = $null; $errors = $null
 $path = Join-Path (Split-Path -Parent $PSScriptRoot) 'HistoryCleaner.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ($errors | Out-String) }
-foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup','Clear-UserRecycleBin')) {
+foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup','Clear-UserRecycleBin','Get-UiText','Read-UiChoice','Show-MenuText','Clear-SevenZipHistory')) {
     $def = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name },$true)
     if (-not $def) { throw "Missing function $name" }
     . ([scriptblock]::Create($def.Extent.Text))
@@ -85,6 +85,7 @@ try {
 }
 
 # Recycle Bin checks are mocked; never invoke the real cmdlet.
+$uiLanguage = 'en'
 $script:binCalls = 0
 $script:typedResponse = 'no'
 function Clear-RecycleBin {
@@ -107,3 +108,35 @@ $isAdmin = $false
 Clear-UserRecycleBin
 Assert-True ($script:binCalls -eq 1) 'Recycle Bin mock did not receive authorized call'
 Write-Host 'PASS: Recycle Bin confirmation and elevation guard (mock only)'
+
+# Verify language dictionary is valid ASCII-escaped JSON and menu labels resolve.
+$source = Get-Content -LiteralPath $path -Raw
+$match = [regex]::Match($source, '(?s)\$huText = @''\r?\n(.*?)\r?\n''@ \| ConvertFrom-Json')
+Assert-True $match.Success 'Language dictionary not found'
+$huText = $match.Groups[1].Value | ConvertFrom-Json
+$uiLanguage = 'hu'
+Assert-True ((Get-UiText 'Privacy and history') -eq ('Adatv' + [char]0xE9 + 'delem ' + [char]0xE9 + 's el' + [char]0x151 + 'zm' + [char]0xE9 + 'nyek')) 'Hungarian text incorrect'
+Assert-True ((Get-UiText 'Type EMPTY to explicitly authorize permanent deletion') -like '*EMPTY*') 'Typed authorization translated incorrectly'
+Assert-True ((Get-UiText 'unknown string') -eq 'unknown string') 'English fallback failed'
+$uiLanguage = 'en'
+Assert-True ((Get-UiText 'Privacy and history') -eq 'Privacy and history') 'English toggle failed'
+Write-Host 'PASS: language dictionary, Unicode, English fallback and typed authorization wording'
+
+# 7-Zip registry operations mocked; no real registry reads or writes.
+$script:removedValues = New-Object 'System.Collections.Generic.List[string]'
+function Test-Path { param([string]$LiteralPath) return $true }
+function Get-Item {
+    param([string]$LiteralPath)
+    $mockKey = [pscustomobject]@{}
+    $mockKey | Add-Member -MemberType ScriptMethod -Name GetValueNames -Value { @('FolderHistory','CopyHistory','PanelPath0','Favorites','OtherSettings') }
+    return $mockKey
+}
+function Remove-ItemProperty {
+    param([string]$LiteralPath,[string]$Name,[object]$ErrorAction)
+    if ($LiteralPath -ne 'HKCU:\Software\7-Zip\FM') { throw 'Unexpected registry path' }
+    $script:removedValues.Add($Name)
+}
+Assert-True (Clear-SevenZipHistory) '7-Zip history mock failed'
+Assert-True ($script:removedValues.Count -eq 2) 'Unexpected count of removed values'
+Assert-True ($script:removedValues -contains 'FolderHistory' -and $script:removedValues -contains 'CopyHistory') 'Incorrect history values'
+Write-Host 'PASS: 7-Zip cleanup limits registry operations to folder and copy history (mock only)'
