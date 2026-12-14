@@ -27,6 +27,13 @@ jobs:
       - name: Test isolated cleanup fixture
         shell: powershell
         run: ./tests/cache-fixture.ps1
+      - name: Smoke test local read-only invocation and remote-style menu
+        shell: powershell
+        run: |
+          ./HistoryCleaner.ps1 -Mode Inventory -Language en
+          ./HistoryCleaner.ps1 -Mode Overview -Language hu
+          function Read-Host { param([string]$Prompt) return '0' }
+          Get-Content ./HistoryCleaner.ps1 -Raw | Invoke-Expression
   powershell-7:
     runs-on: windows-latest
     steps:
@@ -46,6 +53,13 @@ jobs:
       - name: Test isolated cleanup fixture
         shell: pwsh
         run: ./tests/cache-fixture.ps1
+      - name: Smoke test local read-only invocation and remote-style menu
+        shell: pwsh
+        run: |
+          ./HistoryCleaner.ps1 -Mode Inventory -Language en
+          ./HistoryCleaner.ps1 -Mode Overview -Language hu
+          function Read-Host { param([string]$Prompt) return '0' }
+          Get-Content ./HistoryCleaner.ps1 -Raw | Invoke-Expression
   docker-smoke:
     runs-on: ubuntu-latest
     steps:
