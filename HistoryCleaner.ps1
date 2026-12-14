@@ -1,11 +1,11 @@
-# CELLNET History Cleaner v1.1.0
+# CELLNET History Cleaner v1.2.0
 # Windows PowerShell 5.1 / PowerShell 7 on Windows 10 and 11.
 # Targeted current-user history, cache and maintenance utility.
 # Review before executing. No automatic elevation, telemetry, or downloads.
 & {
     $ErrorActionPreference = 'Stop'
     if ($env:OS -ne 'Windows_NT') { Write-Warning 'Windows only.'; return }
-    $scriptVersion = '1.1.0'
+    $scriptVersion = '1.2.0'
     $officeRoot = 'HKCU:\Software\Microsoft\Office'
     $officeApps = @('Word','Excel','PowerPoint','Access','Publisher','OneNote','Visio','Project')
     $officeProcesses = @('WINWORD','EXCEL','POWERPNT','MSACCESS','MSPUB','ONENOTE','VISIO','WINPROJ','OUTLOOK','olk')
@@ -156,6 +156,7 @@ namespace Cellnet {
 
     $isAdmin = ([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
     $local = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
+    if ($isAdmin) { Write-Warning 'Elevated session: use only for authorized system repair. Run user cache cleanup non-elevated.' }
     $report = New-Object 'System.Collections.Generic.List[string]'
 
     function Add-Report([string]$Label, [string]$Result) {
@@ -211,6 +212,15 @@ namespace Cellnet {
         if (-not $local) { return }
         [pscustomobject]@{ Label='User temp (older than 7 days)'; Root=(Join-Path $local 'Temp'); Before=[datetime]::UtcNow.AddDays(-7); Apps=@(); Pattern='*' }
         [pscustomobject]@{ Label='DirectX shader cache'; Root=(Join-Path $local 'D3DSCache'); Before=[datetime]::MaxValue; Apps=@(); Pattern='*' }
+        foreach ($gpu in @(
+            @{ Label='NVIDIA shader cache'; Leaf='NVIDIA\DXCache' },
+            @{ Label='NVIDIA shader cache'; Leaf='NVIDIA\GLCache' },
+            @{ Label='AMD shader cache'; Leaf='AMD\DxCache' },
+            @{ Label='AMD shader cache'; Leaf='AMD\GLCache' },
+            @{ Label='AMD shader cache'; Leaf='AMD\VkCache' }
+        )) {
+            [pscustomobject]@{ Label=$gpu.Label; Root=(Join-Path $local $gpu.Leaf); Before=[datetime]::UtcNow.AddDays(-7); Apps=@(); Pattern='*' }
+        }
         foreach ($browser in @(
             @{ Label='Chrome'; Base='Google\Chrome\User Data'; Apps=@('chrome') },
             @{ Label='Edge'; Base='Microsoft\Edge\User Data'; Apps=@('msedge') }
@@ -234,7 +244,11 @@ namespace Cellnet {
     }
 
     function Invoke-CacheCleanup([string]$Category = '*', [switch]$ScanOnly) {
-        $targets = @(Get-CacheTargets | Where-Object { if ($Category -eq 'Browsers') { $_.Label -in @('Chrome cache','Edge cache','Firefox cache') } else { $_.Label -like $Category } })
+        if ($isAdmin -and -not $ScanOnly) {
+            Write-Warning 'Run user cache/temp cleanup in a non-elevated PowerShell session. Elevated sessions are reserved for system repairs.'
+            return
+        }
+        $targets = @(Get-CacheTargets | Where-Object { if ($Category -eq 'Browsers') { $_.Label -in @('Chrome cache','Edge cache','Firefox cache') } elseif ($Category -eq 'Standard') { $_.Label -in @('User temp (older than 7 days)','DirectX shader cache','Chrome cache','Edge cache','Firefox cache') } elseif ($Category -eq 'GPU') { $_.Label -in @('NVIDIA shader cache','AMD shader cache') } else { $_.Label -like $Category } })
         $plan = New-Object 'System.Collections.Generic.List[object]'
         $seen = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach ($target in $targets) {
@@ -261,7 +275,7 @@ namespace Cellnet {
                 try {
                     if (-not (Test-PlainPath $entry.Path)) { $skipped++; continue }
                     $item = Get-Item -LiteralPath $entry.Path -Force -ErrorAction Stop
-                    if ($item.PSIsContainer -or $item.LastWriteTimeUtc -ge $entry.Before) { $skipped++; continue }
+                    if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.LastWriteTimeUtc -ge $entry.Before) { $skipped++; continue }
                     $size = $item.Length
                     Remove-Item -LiteralPath $entry.Path -Force -ErrorAction Stop
                     $deleted++; $bytesRemoved += $size
@@ -341,6 +355,96 @@ namespace Cellnet {
         if ($LASTEXITCODE -ne 0) { throw "$Exe returned exit code $LASTEXITCODE" }
     }
 
+    function Show-Guide([string]$Label, [string[]]$Steps, [string]$Settings = '') {
+        Write-Host ""
+        Write-Host $Label -ForegroundColor Cyan
+        foreach ($step in $Steps) { Write-Host "  $step" }
+        if ($Settings) {
+            try { Start-Process $Settings -ErrorAction Stop }
+            catch { Write-Warning 'Could not open the requested page. Follow the manual steps.' }
+        }
+        Add-Report $Label 'Instructions displayed; manual action not verified'
+        [void](Read-Host 'Press Enter to return')
+    }
+
+    function Show-ApplicationMenu {
+        while ($true) {
+            Write-Host "
+ [1] LibreOffice recent documents (guided)
+ [2] VLC recent media (guided)
+ [3] Acrobat/Reader recent PDFs (guided)
+ [4] WinRAR recent archives (guided)
+ [5] Notepad previous session (guided; save first)
+ [6] Microsoft Teams reset (guided; local app data may be lost)
+ [7] OneDrive sync reset (guided)
+ [8] Microsoft Office Quick Repair (guided)
+ [0] Back"
+            switch (Read-Host 'Applications') {
+                '1' { Show-Guide 'LibreOffice recent documents' @('Open LibreOffice Start Center with no document open.','Open the Recent Documents dropdown and select Clear Recent Documents.','Do not remove documents from disk.') }
+                '2' { Show-Guide 'VLC recent media' @('Open VLC > Media > Open Recent Media > Clear.','Windows Jump Lists are handled separately in Privacy and history.') }
+                '3' { Show-Guide 'Acrobat/Reader recent PDFs' @('Open Home > Recent. Select the desired entries and choose Remove from Recent if offered.','Do not choose Delete. Cloud and starred entries may be separate.') }
+                '4' { Show-Guide 'WinRAR recent archives' @('Open WinRAR > Options > Clear history (supported versions).','Choose only the recent archive/path lists you want cleared.') }
+                '5' { Show-Guide 'Notepad session' @('Save every open tab that contains needed content before closing it.','On supported Windows 11 Notepad versions, open Settings and choose the option to start a new session.','Do not delete the TabState or session storage; it can contain unsaved text.') }
+                '6' { Show-Guide 'Microsoft Teams reset' @('Save work, fully quit Teams and check that any important local data is backed up.','For new Teams: Installed apps > Microsoft Teams > Advanced options > Reset.','Reset removes local app data/preferences and may require signing in again.','Use only for client problems, not missing server-side chats/messages.') 'ms-settings:appsfeatures' }
+                '7' { Show-Guide 'OneDrive sync reset' @('Check sync status first; safeguard unsynced changes and pause other file operations.','Use the official OneDrive /reset procedure in the current user session.','A reset causes a full sync and you may need to select folders again.','Open the following official instructions in a browser:','https://support.microsoft.com/en-us/onedrive/reset-onedrive') }
+                '8' { Show-Guide 'Office Quick Repair' @('Save and close all Office applications.','Installed apps > Microsoft 365 / Microsoft Office > Modify > Quick Repair.','For MSI installations use Programs and Features > Change > Repair.','This repairs the installed suite; do not select uninstall.') 'ms-settings:appsfeatures' }
+                '0' { return }
+                default { Write-Host 'Invalid option.' }
+            }
+        }
+    }
+
+    function Export-SessionReport {
+        if ($isAdmin) { Write-Warning 'Export reports from a non-elevated session.'; return }
+        if (-not $report.Count) { Write-Host 'No recorded actions yet.'; return }
+        if (-not (Confirm-Action 'Save a local text report containing action names, times and aggregate results? No personal file paths or usernames are included.')) { return }
+        if (-not $local -or -not (Test-PlainPath $local)) { throw 'Local application data path unavailable or unsafe.' }
+        $parent = Join-Path $local 'CELLNET-HistoryCleaner-Reports'
+        if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -ErrorAction Stop | Out-Null }
+        if (-not (Test-PlainPath $parent) -or -not (Test-Path -LiteralPath $parent -PathType Container)) { throw 'Report folder is not a plain directory.' }
+        $name = 'report-{0}-{1}.txt' -f (Get-Date -Format 'yyyyMMdd-HHmmss'),([guid]::NewGuid().ToString('N').Substring(0,8))
+        $dest = Join-Path $parent $name
+        $lines = @("CELLNET History Cleaner v$scriptVersion", ('Generated: ' + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')), "Windows build: $build", 'Results are local action summaries, not proof of secure erasure or repair success.', '') + $report.ToArray()
+        $stream = [IO.File]::Open($dest,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None)
+        try {
+            $data = [Text.Encoding]::UTF8.GetBytes(($lines -join [Environment]::NewLine) + [Environment]::NewLine)
+            $stream.Write($data,0,$data.Length)
+        } finally { $stream.Dispose() }
+        Write-Host "Saved: $dest" -ForegroundColor Green
+    }
+
+    function Show-ReportMenu {
+        while ($true) {
+            Write-Host "
+ [1] View session report
+ [2] Export local text report
+ [0] Back"
+            switch (Read-Host 'Report') {
+                '1' { if ($report.Count) { $report | ForEach-Object { Write-Host $_ } } else { Write-Host 'No recorded actions yet.' } }
+                '2' { Export-SessionReport }
+                '0' { return }
+                default { Write-Host 'Invalid option.' }
+            }
+        }
+    }
+
+    function Show-NetworkMenu {
+        while ($true) {
+            Write-Host "
+ [1] Flush DNS resolver cache
+ [2] Winsock reset (admin, restart required)
+ [3] Network troubleshooter (guided)
+ [0] Back"
+            switch (Read-Host 'Network') {
+                '1' { Invoke-Repair 'DNS flush' 'Flush the Windows DNS resolver cache?' { Clear-DnsClientCache -ErrorAction Stop } }
+                '2' { Invoke-Repair 'Winsock reset' 'Reset Winsock catalog? VPN/security network providers may require repair. Do not do this over a remote session. Restart manually afterward.' { Invoke-NativeCommand 'netsh.exe' @('winsock','reset'); Write-Host 'Restart Windows when ready.' } -Admin }
+                '3' { Show-Guide 'Network troubleshooter' @('Open Settings > Network & Internet and run the network troubleshooter where available.','Avoid Network reset unless specifically needed; it can remove adapter and VPN configuration.') 'ms-settings:network-status' }
+                '0' { return }
+                default { Write-Host 'Invalid option.' }
+            }
+        }
+    }
+
     function Show-PrivacyMenu {
         while ($true) {
             Write-Host "
@@ -415,6 +519,8 @@ namespace Cellnet {
  [4] Windows Storage settings (system temp, Recycle Bin, Windows.old)
  [5] Delivery Optimization cache (admin)
  [6] DISM component store cleanup (admin, no ResetBase)
+ [7] NVIDIA/AMD shader caches older than 7 days (preview)
+ [8] Windows Disk Cleanup (guided thumbnail/system temp)
  [0] Back"
             switch (Read-Host 'Disk') {
                 '1' { Invoke-CacheCleanup -ScanOnly }
@@ -423,6 +529,8 @@ namespace Cellnet {
                 '4' { Write-Host 'Review categories carefully; do not select Downloads unless explicitly authorized.'; Start-Process 'ms-settings:storagesense' }
                 '5' { Invoke-Repair 'Delivery Optimization cache' 'Remove unpinned Delivery Optimization cached files?' { if (-not (Get-Command Delete-DeliveryOptimizationCache -ErrorAction SilentlyContinue)) { throw 'Cmdlet unavailable.' }; Delete-DeliveryOptimizationCache -Force -ErrorAction Stop } -Admin }
                 '6' { Invoke-Repair 'Component store' 'Run supported DISM StartComponentCleanup? Avoid during updates; may take time.' { Invoke-NativeCommand 'dism.exe' @('/Online','/Cleanup-Image','/StartComponentCleanup') } -Admin }
+                '7' { Invoke-CacheCleanup 'GPU' }
+                '8' { Show-Guide 'Windows Disk Cleanup' @('Choose the system drive, then select Thumbnails or Temporary files as intended.','Review every checkbox. Do not select Downloads, Recycle Bin or previous Windows installations without authorization.') 'cleanmgr.exe' }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
             }
@@ -437,6 +545,9 @@ namespace Cellnet {
  [3] Reset Microsoft Store cache
  [4] DISM RestoreHealth (admin)
  [5] SFC scan and repair (admin)
+ [6] Windows Update troubleshooter (guided)
+ [7] Restart Explorer (guided)
+ [8] DISM component store analysis (admin, read-only)
  [0] Back"
             switch (Read-Host 'Repair') {
                 '1' { Invoke-Repair 'DNS flush' 'Flush the Windows DNS resolver cache?' { Clear-DnsClientCache -ErrorAction Stop } }
@@ -444,6 +555,9 @@ namespace Cellnet {
                 '3' { Invoke-Repair 'Store cache' 'Reset Microsoft Store cache? Store may open afterward.' { $p = Start-Process 'wsreset.exe' -Wait -PassThru; if ($p.ExitCode -ne 0) { throw "wsreset exited $($p.ExitCode)" } } }
                 '4' { Invoke-Repair 'DISM repair' 'Run DISM RestoreHealth? This may download repair content through Windows Update.' { Invoke-NativeCommand 'dism.exe' @('/Online','/Cleanup-Image','/RestoreHealth') } -Admin }
                 '5' { Invoke-Repair 'SFC' 'Scan and repair Windows system files?' { Invoke-NativeCommand 'sfc.exe' @('/scannow') } -Admin }
+                '6' { Show-Guide 'Windows Update troubleshooting' @('Make sure no update is actively installing and restart if Windows requests it.','Open Settings > Troubleshoot > Other troubleshooters > Windows Update (or Get Help on newer builds).','This tool does not delete the SoftwareDistribution folder or update history.') 'ms-settings:troubleshoot' }
+                '7' { Show-Guide 'Restart Explorer' @('Finish any file copies and save work.','Open Task Manager (Ctrl+Shift+Esc), select Windows Explorer, then Restart.','This interrupts Explorer windows and the taskbar temporarily.') }
+                '8' { Invoke-Repair 'Component store analysis' 'Analyze component store size and cleanup recommendation (no changes)?' { Invoke-NativeCommand 'dism.exe' @('/Online','/Cleanup-Image','/AnalyzeComponentStore') } -Admin }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
             }
@@ -469,7 +583,9 @@ namespace Cellnet {
  [4] Repair and maintenance
  [5] Scan recoverable cache/temp space
  [6] Standard cache/temp cleanup (preview first)
- [R] Session report
+ [7] Application cleanup and repair
+ [8] Network repair
+ [R] Session report / export
  [0] Exit"
         try {
             switch (Read-Host 'Select an option') {
@@ -478,8 +594,10 @@ namespace Cellnet {
                 '3' { Show-DiskMenu }
                 '4' { Show-RepairMenu }
                 '5' { Invoke-CacheCleanup -ScanOnly }
-                '6' { Invoke-CacheCleanup }
-                'r' { if ($report.Count) { $report | ForEach-Object { Write-Host $_ } } else { Write-Host 'No recorded actions yet.' } }
+                '6' { Invoke-CacheCleanup 'Standard' }
+                '7' { Show-ApplicationMenu }
+                '8' { Show-NetworkMenu }
+                'r' { Show-ReportMenu }
                 '0' { return }
                 default { Write-Host 'Invalid option.' }
             }
