@@ -4,9 +4,9 @@ Interactive local history, cache and maintenance utility for Windows 10 and Wind
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
 
-## v1.6.0 development build
+## v1.7.0 development build
 
-The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 added Hungarian defaults and expanded localization. The v1.5.0 code CI passed all three jobs ([run 49352308765](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49352308765)). Check v1.6 CI separately. Test a disposable Windows profile before deploying to customers; see [acceptance checklist](docs/acceptance.md).
+The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 added Hungarian defaults and expanded localization. The v1.5.0 code CI passed all three jobs ([run 49352308765](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49352308765)). v1.6 CI passed ([run 49353640804](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49353640804)). Check v1.7 CI separately. Test a disposable Windows profile before deploying to customers; see [acceptance checklist](docs/acceptance.md).
 
 | Menu | Functionality |
 | --- | --- |
@@ -109,6 +109,13 @@ The served checksum is useful for detecting transfer errors; compare with the re
 
 References: [pip cache](https://pip.pypa.io/en/stable/cli/pip_cache/), [npm cache](https://docs.npmjs.com/cli/v11/commands/npm-cache/), [Unity GPU cache troubleshooting](https://docs.unity.com/engine/6000.3/manual/platform-specific/windows/develop/troubleshoot-gpu-crash).
 
+## v1.7 additions
+
+- Main menu D: advanced, read-only diagnostics. Storage provider health and optional reliability counters, battery status and capacity where available, Windows licensing indicators, pending restart hints, Defender status, Device Manager problem codes, and network adapter link status.
+- These are best-effort provider queries, not a full SMART test, malware scan, activation verification, or proof that Windows is up to date. Unavailable data is reported separately. No serials, partial product keys, IP or MAC addresses, or pending file paths are printed by these diagnostics.
+- Guided Windows battery report and startup app review, plus Windows Update settings. Native battery reports may contain personal device identifiers and usage history; review before sharing.
+- Report menu R > 3 exports a printable, self-contained UTF-8 HTML maintenance report. Like text export, it records session actions and aggregate results, not full diagnostic dumps. Dynamic text is escaped, no external resources are loaded, and export requires confirmation.
+
 ## Local read-only command-line modes
 
 Download and review the script first. These modes do not delete files, modify settings, or run repairs and do not pause for input:
@@ -117,6 +124,7 @@ Download and review the script first. These modes do not delete files, modify se
 .\HistoryCleaner.ps1 -Mode Scan
 .\HistoryCleaner.ps1 -Mode Inventory
 .\HistoryCleaner.ps1 -Mode Overview
+.\HistoryCleaner.ps1 -Mode Health
 .\HistoryCleaner.ps1 -Language hu
 ```
 
