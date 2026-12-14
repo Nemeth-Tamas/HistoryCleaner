@@ -4,7 +4,7 @@ $tokens = $null; $errors = $null
 $path = Join-Path (Split-Path -Parent $PSScriptRoot) 'HistoryCleaner.ps1'
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
 if ($errors.Count) { throw ($errors | Out-String) }
-foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup','Clear-UserRecycleBin','Get-UiText','Read-UiChoice','Show-MenuText','Clear-SevenZipHistory')) {
+foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup','Clear-UserRecycleBin','Get-UiText','Read-UiChoice','Show-MenuText','Clear-SevenZipHistory','Show-PrinterDiagnostics')) {
     $def = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name },$true)
     if (-not $def) { throw "Missing function $name" }
     . ([scriptblock]::Create($def.Extent.Text))
@@ -53,6 +53,13 @@ try {
     Set-Content -LiteralPath $gpuOld -Value 'old'
     Set-Content -LiteralPath $gpuNew -Value 'new'
     (Get-Item -LiteralPath $gpuOld).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
+    $intel = Join-Path $local 'Intel\ShaderCache'
+    New-Item -ItemType Directory -Path $intel -Force | Out-Null
+    $intelOld = Join-Path $intel 'old.bin'
+    $intelNew = Join-Path $intel 'new.bin'
+    Set-Content -LiteralPath $intelOld -Value 'old'
+    Set-Content -LiteralPath $intelNew -Value 'new'
+    (Get-Item -LiteralPath $intelOld).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
     $brave = Join-Path $local 'BraveSoftware\Brave-Browser\User Data\Profile 2'
     $braveCache = Join-Path $brave 'Cache'
     New-Item -ItemType Directory -Path $braveCache -Force | Out-Null
@@ -84,9 +91,12 @@ try {
     Assert-True (Test-Path -LiteralPath $young) 'Recent temp file removed'
     Assert-True (Test-Path -LiteralPath $sentinel) 'Junction target touched'
     Assert-True (Test-Path -LiteralPath $gpuOld) 'Standard cleanup removed optional GPU cache'
+    Assert-True (Test-Path -LiteralPath $intelOld) 'Standard cleanup removed optional Intel cache'
     Invoke-CacheCleanup 'GPU'
     Assert-True (-not (Test-Path -LiteralPath $gpuOld)) 'Old GPU cache not removed'
     Assert-True (Test-Path -LiteralPath $gpuNew) 'Recent GPU cache removed'
+    Assert-True (-not (Test-Path -LiteralPath $intelOld)) 'Old Intel cache not removed'
+    Assert-True (Test-Path -LiteralPath $intelNew) 'Recent Intel cache removed'
     Write-Host 'PASS: scan, selective deletion, age limit, browser data preservation, junction protection, confirmation, elevation guard, optional GPU cache'
 } finally {
     # Delete the junction itself without following it before fixture teardown.
@@ -165,3 +175,18 @@ Assert-True (Clear-SevenZipHistory) '7-Zip history mock failed'
 Assert-True ($script:removedValues.Count -eq 2) 'Unexpected count of removed values'
 Assert-True ($script:removedValues -contains 'FolderHistory' -and $script:removedValues -contains 'CopyHistory') 'Incorrect history values'
 Write-Host 'PASS: 7-Zip cleanup limits registry operations to folder and copy history (mock only)'
+
+# Read-only printer diagnostics mock. No real print queues or services accessed.
+function Get-Service { param([string]$Name,[object]$ErrorAction) [pscustomobject]@{Status='Running'} }
+function Get-Printer { param([object]$ErrorAction) [pscustomobject]@{Name='Fixture Printer';PrinterStatus='Normal'} }
+function Get-PrintJob {
+    param([string]$PrinterName,[object]$ErrorAction)
+    Assert-True ($PrinterName -eq 'Fixture Printer') 'Unexpected printer name'
+    [pscustomobject]@{DocumentName='PRIVATE_TEST_JOB';UserName='PRIVATE_TEST_OWNER'}
+}
+$uiLanguage = 'en'
+$lines = (Show-PrinterDiagnostics 6>&1 | Out-String)
+Assert-True ($lines -match 'Fixture Printer') 'Printer not displayed'
+Assert-True ($lines -match 'Pending jobs: 1') 'Queue count incorrect'
+Assert-True ($lines -notmatch 'PRIVATE_TEST_') 'Print job personal data displayed'
+Write-Host 'PASS: read-only printer diagnostics and job privacy'
