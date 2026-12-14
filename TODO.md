@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.0 deployed on delta3; Cloudflare-proxied HTTPS launcher and menu verified by operator. v1.1.0 development code committed; CI and disposable Windows profile acceptance are still pending. Checked items denote implementation, not live verification.
+Status: v1.1.0 menu verified by operator on Windows 11 build 26300 with Microsoft 365. v1.2.0 development code committed; CI and disposable Windows profile acceptance still pending. Checked items denote implementation, not live verification.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -8,7 +8,8 @@ Status: v1.0 deployed on delta3; Cloudflare-proxied HTTPS launcher and menu veri
 - [x] Guided Windows Activity History and Explorer settings (v1.0)
 - [x] Run dialog, Paint MRU and RDP recent connection lists (preserve saved credentials)
 - [x] Windows Search and clipboard history through supported Settings/UI
-- [ ] Acrobat, LibreOffice, VLC, Notepad, 7-Zip, WinRAR: research version-specific supported mechanisms; never delete unsaved sessions or configuration wholesale.
+- [x] Guided native UI steps for Acrobat, LibreOffice, VLC, Notepad and WinRAR
+- [ ] 7-Zip and version-specific direct app history operations where reliable; never delete unsaved sessions or configuration wholesale.
 
 ## v1.2 — browsers
 - [x] Chrome, Edge and Firefox standard-profile cache-only cleanup
@@ -19,7 +20,8 @@ Status: v1.0 deployed on delta3; Cloudflare-proxied HTTPS launcher and menu veri
 - [x] Read-only scan with per-category estimates and explicit confirmation
 - [x] Age-limited user temp; skip reparse points, inaccessible and locked files
 - [x] DirectX shader cache and supported Delivery Optimization cleanup
-- [ ] Windows temp, vendor GPU caches, thumbnails and package-manager caches via scoped/supported methods
+- [x] Optional age-limited standard NVIDIA and AMD shader cache paths; guided Disk Cleanup for thumbnails and system temp
+- [ ] Intel/other GPU and package-manager caches via scoped/supported methods; validate actual driver layouts
 - [x] Guided Storage settings for Recycle Bin, Windows.old and system temp
 - [ ] Consider separate direct actions with distinct confirmation (never in safe cleanup)
 - [x] Supported component store cleanup (no ResetBase); warn to avoid ongoing servicing
@@ -28,16 +30,19 @@ Status: v1.0 deployed on delta3; Cloudflare-proxied HTTPS launcher and menu veri
 ## v1.4 — repair
 - [x] DNS flush, print spooler queue reset (all pending jobs lost), Store cache reset
 - [x] DISM RestoreHealth and SFC
-- [ ] Winsock reset, Office Quick Repair, Teams and OneDrive supported reset
-- [ ] Icon/thumbnail repair and Explorer restart, warn about interruptions
+- [x] Winsock reset (admin, separate confirmation); guided Office Quick Repair, Teams and OneDrive reset
+- [ ] Consider direct app repair actions only after acceptance testing and explicit scope checks
+- [x] Guided Explorer restart, Windows Update troubleshooter and DISM component store analysis
+- [ ] Icon cache repair; consider direct thumbnail repair after testing
 - [x] Administrator-only system operations; no automatic elevation under a different user
 
 ## v1.5 / v2.0 — technician workflow
 - [x] Categorized menu, current user/admin/disk indicator
 - [x] Standard safe cleanup (no history, credentials, pins, Recycle Bin or repair operations by default)
 - [x] Session-only action summary, no personal filenames in report
-- [ ] English/Hungarian UI, installed application detection, local report export, noninteractive mode with explicit confirmation flags
-- [x] Automated syntax, isolated fixture and deployment smoke test definitions
+- [x] Explicit local text report export (non-elevated, unique file; no personal filenames)
+- [ ] English/Hungarian UI, installed application detection, noninteractive mode with explicit confirmation flags
+- [x] Automated syntax, isolated fixture and deployment smoke test definitions; GPU age limit, refused confirmation and elevation guard cases
 - [ ] Confirm CI passes; manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
