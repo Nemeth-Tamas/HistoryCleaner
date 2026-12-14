@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating deployment. v1.6.0 code and expanded fixture CI passed all three jobs (run 49353640804). Live Windows acceptance remains pending.
+Status: v1.6.0 CI passed (run 49353640804). v1.7.0 diagnostic and HTML report code passed the existing CI (run 49358521748); expanded diagnostics fixtures have been added, pending their separate run. Live Windows acceptance remains pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -66,6 +66,18 @@ Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating dep
 - [x] v1.6 CI passed (run 49353640804): Intel cache exclusion/age limit, printer diagnostics privacy mocks, both PowerShell editions and Docker
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
+
+## v1.7 — service diagnostics and reporting
+- [x] Storage health and optional reliability counters (not full SMART)
+- [x] Battery status/capacity where WMI provides it; guided native battery report
+- [x] Windows licensing indicators, restart hints, Defender status and update service status
+- [x] Device Manager problem codes and adapter link status
+- [x] Guided startup app review and Windows Update settings
+- [x] Read-only Health CLI mode
+- [x] Printable HTML session report, escaped dynamic content and no remote assets
+- [ ] Verify expanded diagnostic mock/HTML encoding CI
+- [ ] Live diagnostic acceptance on physical laptop, SSD/NVMe and USB/RAID storage; compare with native tools
+- [ ] Consider consent-based diagnostic summary in reports, separately from existing session action report
 
 ## Guardrails
 Current authorized user only; no telemetry; no credential, account, event log, security tool, restore point, user document or Downloads deletion; no generic registry cleaner or debloat. No recursive deletion through reparse points. Never kill apps automatically. Separate history/pin/repair actions from standard cache cleanup. Preview file deletions, report errors, use supported APIs where practical. Do not claim secure erasure or cloud-history deletion.
