@@ -4,9 +4,9 @@ Interactive local history, cache and maintenance utility for Windows 10 and Wind
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
 
-## v1.1.0 development build
+## v1.2.0 development build
 
-The production v1.0 endpoint was verified by the operator. New functionality in master is not yet a tested release; review CI and test a disposable Windows profile before rebuilding production.
+The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. New functionality in master is not yet a tested release; review CI and test a disposable Windows profile before rebuilding production.
 
 | Menu | Functionality |
 | --- | --- |
@@ -14,12 +14,24 @@ The production v1.0 endpoint was verified by the operator. New functionality in 
 | Browser cleanup | Cache-only cleanup for standard Chrome, Edge and Firefox profiles; guided native history UI |
 | Disk space | Read-only estimated size scan, user temp older than seven days, DirectX cache, Storage settings, Delivery Optimization and DISM component cleanup |
 | Repair | DNS flush, standard print spooler reset, Store reset, DISM RestoreHealth, SFC |
-| Standard cleanup | Preview and confirm cache/temp only; does not automatically clear history, pins, recycle bin or run repairs |
-| Session report | In-memory summary of actions and aggregate file counts/logical bytes; no upload |
+| Standard cleanup | Preview and confirm ordinary cache/temp only; does not automatically clear history, pins, recycle bin, optional vendor GPU caches or run repairs |
+| Applications | Guided LibreOffice, VLC, Acrobat, WinRAR, Notepad, Teams, OneDrive and Office repair steps |
+| Network | DNS flush, separately confirmed admin Winsock reset, guided troubleshooter |
+| Session report | In-memory summary and optional local text export to LocalAppData/CELLNET-HistoryCleaner-Reports; no upload |
+| Additional disk and maintenance | Optional age-limited NVIDIA/AMD shader caches, guided Disk Cleanup, Explorer restart, Windows Update troubleshooter, DISM AnalyzeComponentStore |
 
-The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. System-wide maintenance requires an already elevated PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
+The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. User cache deletion and report export require a non-elevated session. System-wide maintenance requires an already elevated PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
 
 Browser history is handled through the native browser UI to avoid corrupting profile databases. Review sync before clearing history. Never select cookies, passwords or autofill unless separately intended.
+
+## References for guided operations
+
+- Teams: https://learn.microsoft.com/en-us/microsoftteams/troubleshoot/teams-administration/clear-teams-cache
+- OneDrive: https://support.microsoft.com/en-us/onedrive/reset-onedrive
+- Office repair: https://support.microsoft.com/en-gb/office/lifecycle/repair-an-office-application
+- Winsock: https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-winsock
+- LibreOffice Start Center: https://help.libreoffice.org/latest/en-US/text/shared/guide/startcenter.html
+- WinRAR history: https://www.rarlab.com/rarnew.htm
 
 ## Deploy on delta3
 
