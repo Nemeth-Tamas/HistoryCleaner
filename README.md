@@ -4,14 +4,14 @@ Interactive local history, cache and maintenance utility for Windows 10 and Wind
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
 
-## v1.4.0 development build
+## v1.5.0 development build
 
-The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. v1.3.0 and the v1.4.0 localization/7-Zip mock tests passed CI ([run 49350484281](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350484281)). New CLI and launcher tests were added afterward; verify the latest CI and test a disposable Windows profile before deploying.
+The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 adds Hungarian defaults and expanded localization; check its own CI and test a disposable Windows profile before deploying.
 
 | Menu | Functionality |
 | --- | --- |
 | Privacy and history | Existing Office/Explorer tools, classic Run, Paint and RDP MRU, guided Search/clipboard/Timeline settings |
-| Browser cleanup | Cache-only cleanup for standard Chrome, Edge and Firefox profiles; guided native history UI |
+| Browser cleanup | Cache-only cleanup for standard Chrome, Edge, Firefox and Brave profiles; guided native history UI |
 | Disk space | Read-only estimated size scan, user temp older than seven days, DirectX cache, Storage settings, Delivery Optimization and DISM component cleanup |
 | Repair | DNS flush, standard print spooler reset, Store reset, DISM RestoreHealth, SFC |
 | Standard cleanup | Preview and confirm ordinary cache/temp only; does not automatically clear history, pins, recycle bin, optional vendor GPU caches or run repairs |
@@ -20,8 +20,8 @@ The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Micr
 | Session report | In-memory summary and optional local text export to LocalAppData/CELLNET-HistoryCleaner-Reports; no upload |
 | Additional disk and maintenance | Optional age-limited NVIDIA/AMD shader caches, guided Disk Cleanup, Explorer restart, Windows Update troubleshooter, DISM AnalyzeComponentStore |
 | Optional disk cleanup | Current-user Recycle Bin (requires typing EMPTY), NuGet HTTP cache only; neither included in standard cleanup |
-| Diagnostics | Registered application hints, PowerShell version, RAM and fixed disk capacity, Spooler/Windows Update/BITS status; no serial numbers or product keys |
-| Language | English/Hungarian menu labels and confirmation prompts, automatic selection from Windows UI culture, L to switch; detailed instructions, output and reports remain English |
+| Diagnostics | Registry and selected current-user Store app hints (Teams and Notepad when Appx queries are available), PowerShell version, RAM and fixed disk capacity, Spooler/Windows Update/BITS status; no serial numbers or product keys |
+| Language | Hungarian by default regardless of Windows UI language; L switches to English; translated menus, confirmations, guided instructions and many status messages. Native command output, some dynamic messages and reports remain partly English. |
 
 The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. User cache deletion and report export require a non-elevated session. System-wide maintenance requires an already elevated, native-bitness PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
 
@@ -111,7 +111,7 @@ Download and review the script first. These modes do not delete files, modify se
 .\HistoryCleaner.ps1 -Language hu
 ```
 
-The default mode is Menu. Language accepts Auto, en, or hu. The HTTP launcher still defaults to the interactive menu. Destructive actions cannot be selected by command-line arguments.
+The default mode is Menu. Language defaults to hu; en selects English and Auto follows Windows UI culture. The HTTP launcher still defaults to the interactive menu. Destructive actions cannot be selected by command-line arguments.
 
 7-Zip cleanup is limited to the File Manager's two current-user registry values FolderHistory and CopyHistory. It does not remove archive history, archives, preferences, favorites, or panel paths; close 7-Zip first.
 
@@ -124,4 +124,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. CI has passed v1.3.0 and v1.4.0 localization/registry mock tests. Check latest launcher/CLI test results and live Windows acceptance separately. See TODO.md for remaining work.
+No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. CI has passed v1.4.0 launcher, CLI and localization/registry mock tests. Check v1.5.0 results and live Windows acceptance separately. See TODO.md for remaining work.
