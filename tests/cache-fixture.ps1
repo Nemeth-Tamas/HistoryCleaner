@@ -1,0 +1,64 @@
+# Tests only synthetic files in an isolated temp fixture; never invoke main menu.
+$ErrorActionPreference = 'Stop'
+$tokens = $null; $errors = $null
+$path = Join-Path (Split-Path -Parent $PSScriptRoot) 'HistoryCleaner.ps1'
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($path,[ref]$tokens,[ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invoke-CacheCleanup')) {
+    $def = $ast.Find({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name },$true)
+    if (-not $def) { throw "Missing function $name" }
+    . ([scriptblock]::Create($def.Extent.Text))
+}
+function Assert-True($Condition,[string]$Message) { if (-not $Condition) { throw $Message } }
+function Confirm-Action([string]$Message) { return $true }
+function Test-AppsClosed([string[]]$Names) { return $true }
+function Add-Report([string]$Label,[string]$Result) { }
+$fixture = Join-Path ([IO.Path]::GetTempPath()) ('cellnet-test-' + [guid]::NewGuid())
+$local = Join-Path $fixture 'local'
+$root = Join-Path $local 'Temp'
+$outside = Join-Path $fixture 'outside'
+$link = Join-Path $root 'junction'
+try {
+    New-Item -ItemType Directory -Path $root,$outside -Force | Out-Null
+    $old = Join-Path $root 'old.tmp'
+    $young = Join-Path $root 'young.tmp'
+    $sentinel = Join-Path $outside 'sentinel.txt'
+    Set-Content -LiteralPath $old -Value 'old'
+    Set-Content -LiteralPath $young -Value 'young'
+    Set-Content -LiteralPath $sentinel -Value 'keep'
+    (Get-Item -LiteralPath $old).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
+    (Get-Item -LiteralPath $sentinel).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
+    New-Item -ItemType Junction -Path $link -Target $outside | Out-Null
+    Assert-True (Test-PlainPath $root) 'Plain root rejected'
+    Assert-True (-not (Test-PlainPath $link)) 'Junction accepted'
+    Assert-True (-not (Test-PlainPath (Join-Path $link 'sentinel.txt'))) 'Junction ancestor accepted'
+    Assert-True (-not (Test-PlainPath ([IO.Path]::GetPathRoot($root)))) 'Drive root accepted'
+    $files = @(Get-CleanupFiles $root ([datetime]::UtcNow.AddDays(-7)))
+    Assert-True ($files.Count -eq 1 -and $files[0].Name -eq 'old.tmp') 'Age or reparse exclusion failed'
+    $profile = Join-Path $local 'Google\Chrome\User Data\Default'
+    $cache = Join-Path $profile 'Cache'
+    New-Item -ItemType Directory -Path $cache -Force | Out-Null
+    $cacheFile = Join-Path $cache 'data_0'
+    $history = Join-Path $profile 'History'
+    $cookies = Join-Path $profile 'Cookies'
+    Set-Content -LiteralPath $cacheFile -Value 'cache'
+    Set-Content -LiteralPath $history -Value 'history'
+    Set-Content -LiteralPath $cookies -Value 'cookies'
+    Invoke-CacheCleanup -ScanOnly
+    Assert-True (Test-Path -LiteralPath $old) 'Scan deleted a temp file'
+    Assert-True (Test-Path -LiteralPath $cacheFile) 'Scan deleted a cache file'
+    Invoke-CacheCleanup 'Browsers'
+    Assert-True (-not (Test-Path -LiteralPath $cacheFile)) 'Browser cache not removed'
+    Assert-True (Test-Path -LiteralPath $old) 'Browser cleanup removed temp file'
+    Assert-True (Test-Path -LiteralPath $history) 'Browser history touched'
+    Assert-True (Test-Path -LiteralPath $cookies) 'Browser cookies touched'
+    Invoke-CacheCleanup 'User temp*'
+    Assert-True (-not (Test-Path -LiteralPath $old)) 'Old temp file not removed'
+    Assert-True (Test-Path -LiteralPath $young) 'Recent temp file removed'
+    Assert-True (Test-Path -LiteralPath $sentinel) 'Junction target touched'
+    Write-Host 'PASS: scan, selective deletion, age limit, browser data preservation, junction protection'
+} finally {
+    # Delete the junction itself without following it before fixture teardown.
+    if (Test-Path -LiteralPath $link) { & cmd.exe /d /c rmdir $link; if ($LASTEXITCODE -ne 0) { throw 'Fixture junction cleanup failed' } }
+    if (Test-Path -LiteralPath $fixture) { Remove-Item -LiteralPath $fixture -Recurse -Force }
+}
