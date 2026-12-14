@@ -1,6 +1,6 @@
 # HistoryCleaner roadmap
 
-Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating deployment. v1.6.0 code and new fixtures committed. Verify its CI and live Windows acceptance separately.
+Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating deployment. v1.6.0 code and expanded fixture CI passed all three jobs (run 49353640804). Live Windows acceptance remains pending.
 
 ## v1.1 — targeted privacy
 - [x] Office recent files/folders and local pins (v1.0)
@@ -63,7 +63,7 @@ Status: v1.5.0 code CI passed (run 49352308765); operator confirmed updating dep
 - [x] Local CLI / remote-style menu invocation smoke tests passed (run 49350610983)
 - [x] v1.5 CI passed (run 49352308765): default-language, real confirmation function with mocked input, Brave cache fixture, both PowerShell editions and Docker
 - [x] Manual acceptance matrix and release gate documented in docs/acceptance.md
-- [ ] Verify v1.6 CI including Intel cache exclusion/age limit and printer diagnostics privacy mocks
+- [x] v1.6 CI passed (run 49353640804): Intel cache exclusion/age limit, printer diagnostics privacy mocks, both PowerShell editions and Docker
 - [ ] Manual disposable-profile acceptance across Windows 10/11 and Office 2021/2024/365
 - [ ] Review and tag tested release; deploy deliberately (no auto-update)
 
