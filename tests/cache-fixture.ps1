@@ -10,7 +10,9 @@ foreach ($name in @('Test-PlainPath','Get-CleanupFiles','Get-CacheTargets','Invo
     . ([scriptblock]::Create($def.Extent.Text))
 }
 function Assert-True($Condition,[string]$Message) { if (-not $Condition) { throw $Message } }
-function Confirm-Action([string]$Message) { return $true }
+$allowCleanup = $true
+$isAdmin = $false
+function Confirm-Action([string]$Message) { return $allowCleanup }
 function Test-AppsClosed([string[]]$Names) { return $true }
 function Add-Report([string]$Label,[string]$Result) { }
 $fixture = Join-Path ([IO.Path]::GetTempPath()) ('cellnet-test-' + [guid]::NewGuid())
@@ -44,19 +46,38 @@ try {
     Set-Content -LiteralPath $cacheFile -Value 'cache'
     Set-Content -LiteralPath $history -Value 'history'
     Set-Content -LiteralPath $cookies -Value 'cookies'
+    $gpu = Join-Path $local 'NVIDIA\DXCache'
+    New-Item -ItemType Directory -Path $gpu -Force | Out-Null
+    $gpuOld = Join-Path $gpu 'old.bin'
+    $gpuNew = Join-Path $gpu 'new.bin'
+    Set-Content -LiteralPath $gpuOld -Value 'old'
+    Set-Content -LiteralPath $gpuNew -Value 'new'
+    (Get-Item -LiteralPath $gpuOld).LastWriteTimeUtc = [datetime]::UtcNow.AddDays(-10)
     Invoke-CacheCleanup -ScanOnly
     Assert-True (Test-Path -LiteralPath $old) 'Scan deleted a temp file'
     Assert-True (Test-Path -LiteralPath $cacheFile) 'Scan deleted a cache file'
+    $allowCleanup = $false
+    Invoke-CacheCleanup 'Browsers'
+    Assert-True (Test-Path -LiteralPath $cacheFile) 'Declined cleanup deleted cache'
+    $allowCleanup = $true
+    $isAdmin = $true
+    Invoke-CacheCleanup 'Browsers'
+    Assert-True (Test-Path -LiteralPath $cacheFile) 'Elevated session deleted user cache'
+    $isAdmin = $false
     Invoke-CacheCleanup 'Browsers'
     Assert-True (-not (Test-Path -LiteralPath $cacheFile)) 'Browser cache not removed'
     Assert-True (Test-Path -LiteralPath $old) 'Browser cleanup removed temp file'
     Assert-True (Test-Path -LiteralPath $history) 'Browser history touched'
     Assert-True (Test-Path -LiteralPath $cookies) 'Browser cookies touched'
-    Invoke-CacheCleanup 'User temp*'
+    Invoke-CacheCleanup 'Standard'
     Assert-True (-not (Test-Path -LiteralPath $old)) 'Old temp file not removed'
     Assert-True (Test-Path -LiteralPath $young) 'Recent temp file removed'
     Assert-True (Test-Path -LiteralPath $sentinel) 'Junction target touched'
-    Write-Host 'PASS: scan, selective deletion, age limit, browser data preservation, junction protection'
+    Assert-True (Test-Path -LiteralPath $gpuOld) 'Standard cleanup removed optional GPU cache'
+    Invoke-CacheCleanup 'GPU'
+    Assert-True (-not (Test-Path -LiteralPath $gpuOld)) 'Old GPU cache not removed'
+    Assert-True (Test-Path -LiteralPath $gpuNew) 'Recent GPU cache removed'
+    Write-Host 'PASS: scan, selective deletion, age limit, browser data preservation, junction protection, confirmation, elevation guard, optional GPU cache'
 } finally {
     # Delete the junction itself without following it before fixture teardown.
     if (Test-Path -LiteralPath $link) { & cmd.exe /d /c rmdir $link; if ($LASTEXITCODE -ne 0) { throw 'Fixture junction cleanup failed' } }
