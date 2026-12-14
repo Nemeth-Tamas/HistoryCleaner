@@ -1,12 +1,12 @@
-# CELLNET History Cleaner
+# CELLNET Service Toolkit
 
-Interactive local history, cache and maintenance utility for Windows 10 and Windows 11, including Office 2016, 2019, 2021, 2024 and Microsoft 365 (Office 16.0 registry family). Older Office 14.0 and 15.0 local MRU keys are also targeted if present.
+Formerly CELLNET History Cleaner. Interactive local history, cache, diagnostics and maintenance utility for Windows 10 and Windows 11, including Office 2016, 2019, 2021, 2024 and Microsoft 365 (Office 16.0 registry family). Older Office 14.0 and 15.0 local MRU keys are also targeted if present.
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
 
-## v1.7.0 development build
+## v2.0.0-rc.1 release candidate
 
-The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 added Hungarian defaults and expanded localization. The v1.5.0 code CI passed all three jobs ([run 49352308765](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49352308765)). v1.6 CI passed ([run 49353640804](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49353640804)). Check v1.7 CI separately. Test a disposable Windows profile before deploying to customers; see [acceptance checklist](docs/acceptance.md).
+The original HistoryCleaner repository, PowerShell filename, Docker deployment, report folder and https://clean.ntsexp.site launcher are retained for compatibility. The v2 brand is CELLNET Service Toolkit. Prior v1.7 CI passed ([run 49358608020](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49358608020)). This is a release candidate, not an accepted production release. Verify current CI and complete the [manual acceptance checklist](docs/acceptance.md).
 
 | Menu | Functionality |
 | --- | --- |
@@ -116,6 +116,15 @@ References: [pip cache](https://pip.pypa.io/en/stable/cli/pip_cache/), [npm cach
 - Guided Windows battery report and startup app review, plus Windows Update settings. Native battery reports may contain personal device identifiers and usage history; review before sharing.
 - Report menu R > 3 exports a printable, self-contained UTF-8 HTML maintenance report. Like text export, it records session actions and aggregate results, not full diagnostic dumps. Dynamic text is escaped, no external resources are loaded, and export requires confirmation.
 
+## v1.8 / v2 release candidate additions
+
+- Hardware inventory: CPU models/core counts, GPU model/driver, motherboard model, RAM capacity and configured speed, Windows installation date and uptime. No hardware serials or product keys displayed.
+- Advanced diagnostics also include recent hotfix inventory (not comprehensive Windows Update history) and signed-driver inventory.
+- Network menu 4: optional DNS and HTTPS probe to www.microsoft.com after explicit consent. Ordinary network requests disclose the normal connection metadata to the destination; no diagnostic report is sent. A single endpoint is not a general internet health guarantee.
+- Report menu 4: capture an in-memory baseline of free system-drive space and free RAM. Menu 5 compares current values. Printable HTML export can include the comparison after a separate confirmation; changes are not necessarily attributable to maintenance.
+- Guided NTFS file-system scan and restore point creation. No automatic disk repair, restart or restore-point policy changes.
+- New brand in main menu and reports; existing script and endpoint names are intentionally unchanged.
+
 ## Local read-only command-line modes
 
 Download and review the script first. These modes do not delete files, modify settings, or run repairs and do not pause for input:
@@ -141,4 +150,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. CI has passed v1.4.0 launcher, CLI and localization/registry mock tests. Check v1.5.0 results and live Windows acceptance separately. See TODO.md for remaining work.
+No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. CI includes launcher/CLI checks and synthetic diagnostic fixtures. Check v2 candidate results and live Windows acceptance separately. See TODO.md for remaining work.
