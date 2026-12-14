@@ -1,8 +1,25 @@
 # CELLNET History Cleaner
 
-Interactive local recent-history cleanup for Windows 10 and Windows 11, including Office 2016, 2019, 2021, 2024 and Microsoft 365 (Office 16.0 registry family). Older Office 14.0 and 15.0 local MRU keys are also targeted if present.
+Interactive local history, cache and maintenance utility for Windows 10 and Windows 11, including Office 2016, 2019, 2021, 2024 and Microsoft 365 (Office 16.0 registry family). Older Office 14.0 and 15.0 local MRU keys are also targeted if present.
 
 The tool runs as the current Windows user, asks before cleaning, and does not target actual documents, activation, email or credentials. It can remove local pinned documents and Quick Access folders. Close Office first. Windows Activity History and Explorer privacy settings require manual confirmation in Windows Settings. Cloud-synced recent items may return. This is visible history cleanup, not a forensic erase or secure disposal tool.
+
+## v1.1.0 development build
+
+The production v1.0 endpoint was verified by the operator. New functionality in master is not yet a tested release; review CI and test a disposable Windows profile before rebuilding production.
+
+| Menu | Functionality |
+| --- | --- |
+| Privacy and history | Existing Office/Explorer tools, classic Run, Paint and RDP MRU, guided Search/clipboard/Timeline settings |
+| Browser cleanup | Cache-only cleanup for standard Chrome, Edge and Firefox profiles; guided native history UI |
+| Disk space | Read-only estimated size scan, user temp older than seven days, DirectX cache, Storage settings, Delivery Optimization and DISM component cleanup |
+| Repair | DNS flush, standard print spooler reset, Store reset, DISM RestoreHealth, SFC |
+| Standard cleanup | Preview and confirm cache/temp only; does not automatically clear history, pins, recycle bin or run repairs |
+| Session report | In-memory summary of actions and aggregate file counts/logical bytes; no upload |
+
+The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. System-wide maintenance requires an already elevated PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
+
+Browser history is handled through the native browser UI to avoid corrupting profile databases. Review sync before clearing history. Never select cookies, passwords or autofill unless separately intended.
 
 ## Deploy on delta3
 
@@ -27,11 +44,11 @@ The HTTP backend serves the exact PowerShell source at / and /HistoryCleaner.ps1
 
 ## Public HTTPS
 
-Suggested hostname: clean.ntsexp.site (change if desired).
+Production hostname: clean.ntsexp.site. The Cloudflare proxied (orange cloud) record is verified working. DNS-only resolved to the router public IP on the home LAN, which caused WebFig/HTTPS failure because WAN-only forwarding did not match local traffic. No router NAT changes were necessary.
 
-1. In Cloudflare, create a DNS-only A record named clean pointing to the existing public IPv4 address used by the reverse proxy. Do not add a private LAN address. Only add an AAAA record if IPv6 routing and firewall access to the proxy work.
-2. In Nginx Proxy Manager, add a public Proxy Host for the hostname, scheme http, forward hostname/IP delta3's reachable LAN IP, forward port 18765 (or HISTORY_PORT). No authentication or caching. Use a valid publicly trusted Let's Encrypt certificate, enable Force SSL. HTTP-01 requires port 80 to reach NPM; DNS-01 is an alternative. A Cloudflare Origin CA certificate alone is not publicly trusted for DNS-only hosts.
-3. Do not forward the backend port from the WAN. Restrict its LAN access to trusted sources / the reverse proxy as appropriate. DNS-only exposes the origin IP and does not provide Cloudflare WAF.
+1. In Cloudflare, use a proxied A record named clean pointing to the existing public IPv4 address. Use HTTPS with valid origin TLS (Full (strict)), and avoid browser challenges or access pages for the raw script and health endpoint. Disable caching for this hostname or at least the script/checksum endpoints.
+2. In Nginx Proxy Manager, add a public Proxy Host for clean.ntsexp.site, scheme http, delta3's reachable LAN IP and port 18765. Use a valid origin certificate and Force SSL. The deployed delta3 service listens on 0.0.0.0:18765 at operator request; prefer a restricted LAN binding if practical.
+3. Do not forward the backend port from the WAN. Restrict its LAN access to trusted sources / the reverse proxy as appropriate.
 4. Verify HTTPS returns actual script text, not an HTML login or challenge page.
 
 ```sh
@@ -73,4 +90,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. No live Windows cleanup tests have been performed by the authoring assistant; validate in a disposable Windows user profile before client use.
+No automatic deployment or updates: the public script changes only when the operator rebuilds the container. Use a reviewed commit when deploying. CI includes parser checks in Windows PowerShell 5.1 and PowerShell 7, a synthetic cache fixture, and Docker smoke tests. Results and live Windows acceptance have not yet been verified. See TODO.md for remaining work.
