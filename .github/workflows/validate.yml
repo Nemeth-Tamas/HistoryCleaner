@@ -1,0 +1,51 @@
+name: Validate HistoryCleaner
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  powershell-parse:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        shell: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse script without executing cleanup
+        shell: ${{ matrix.shell }}
+        run: |
+          $tokens = $null
+          $errors = $null
+          $null = [System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'HistoryCleaner.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | Format-List
+            exit 1
+          }
+          Write-Host 'PowerShell syntax OK'
+  docker-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify static endpoints
+        run: |
+          set -eu
+          docker compose up -d --build --wait --wait-timeout 60
+          curl -fsS http://127.0.0.1:18765/healthz
+          curl -fsS http://127.0.0.1:18765/ -o /tmp/HistoryCleaner.ps1
+          cmp HistoryCleaner.ps1 /tmp/HistoryCleaner.ps1
+          curl -fsS http://127.0.0.1:18765/HistoryCleaner.ps1 -o /tmp/HistoryCleaner.direct.ps1
+          cmp HistoryCleaner.ps1 /tmp/HistoryCleaner.direct.ps1
+          curl -fsS http://127.0.0.1:18765/HistoryCleaner.ps1.sha256 -o /tmp/HistoryCleaner.ps1.sha256
+          (cd /tmp && sha256sum -c HistoryCleaner.ps1.sha256)
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18765/unknown)" = 404
+      - name: Container logs
+        if: always()
+        run: docker compose logs
+      - name: Stop container
+        if: always()
+        run: docker compose down
