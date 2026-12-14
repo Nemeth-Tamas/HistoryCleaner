@@ -6,7 +6,7 @@ The tool runs as the current Windows user, asks before cleaning, and does not ta
 
 ## v1.5.0 development build
 
-The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 adds Hungarian defaults and expanded localization; check its own CI and test a disposable Windows profile before deploying.
+The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Microsoft 365. The v1.4.0 CLI/launcher and fixture checks passed ([run 49350610983](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49350610983)). v1.5.0 adds Hungarian defaults and expanded localization. Its code CI passed all three jobs ([run 49352308765](https://github.com/Nemeth-Tamas/HistoryCleaner/actions/runs/49352308765)). Test a disposable Windows profile before deploying to customers; see [acceptance checklist](docs/acceptance.md).
 
 | Menu | Functionality |
 | --- | --- |
@@ -21,7 +21,7 @@ The operator verified the HTTPS launcher and v1.1.0 menu on Windows 11 with Micr
 | Additional disk and maintenance | Optional age-limited NVIDIA/AMD shader caches, guided Disk Cleanup, Explorer restart, Windows Update troubleshooter, DISM AnalyzeComponentStore |
 | Optional disk cleanup | Current-user Recycle Bin (requires typing EMPTY), NuGet HTTP cache only; neither included in standard cleanup |
 | Diagnostics | Registry and selected current-user Store app hints (Teams and Notepad when Appx queries are available), PowerShell version, RAM and fixed disk capacity, Spooler/Windows Update/BITS status; no serial numbers or product keys |
-| Language | Hungarian by default regardless of Windows UI language; L switches to English; translated menus, confirmations, guided instructions and many status messages. Native command output, some dynamic messages and reports remain partly English. |
+| Language | Hungarian by default regardless of Windows UI language; L switches to English; translated menus, confirmations, guided instructions and many status messages. Cache estimates, diagnostics and report summaries are also localized. Native command output and some dynamic messages remain in their original language; changing the interface language mid-session may produce a mixed-language report. |
 
 The cache scanner skips reparse points (including ancestors), enumerates only files, and rechecks paths before deleting. These checks are best effort; they are not a security sandbox. Save work and close applications first. Browsers must be closed for cache deletion. Locked files are skipped, old temp files can still be useful, and nonstandard profiles are not scanned. User cache deletion and report export require a non-elevated session. System-wide maintenance requires an already elevated, native-bitness PowerShell session under the intended user, and is never part of standard cleanup. Print queue reset cancels pending print jobs for all users.
 
